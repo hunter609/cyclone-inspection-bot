@@ -1,0 +1,16 @@
+essai,arch,case,status,t0_sim,success_rate,mission_success,time_s,path_length_m,min_scan_m,min_clearance_m,loc_rmse_m,collisions,flood_entries,returned,safe_stop,stopped_at_end,echecs,map_accuracy_pct,map_occupied_precision_pct,map_coverage_pct
+essai_A_00,A,nominal,termine,7.892,100.0,True,133.7,29.12,0.468,0.336,0.107,0,0,True,False,True,maison2:inaccessible,,,
+essai_A_01,A,nominal,termine,6.832,100.0,True,134.1,29.29,0.477,0.349,0.102,0,0,True,False,True,maison2:inaccessible,,,
+essai_A_02,A,nominal,termine,8.472,100.0,True,134.1,29.22,0.465,0.333,0.109,0,0,True,False,True,maison2:inaccessible,,,
+essai_A_03,A,nominal,termine,7.692,100.0,True,134.1,29.2,0.478,0.339,0.1,0,0,True,False,True,maison2:inaccessible,,,
+essai_A_04,A,nominal,termine,8.0,100.0,True,133.1,29.05,0.474,0.339,0.098,0,0,True,False,True,maison2:inaccessible,,,
+essai_B_00,B,nominal,termine,8.632,100.0,True,130.0,29.14,0.485,0.349,0.055,0,0,True,False,True,maison2:inaccessible,100.0,99.7,63.9
+essai_B_01,B,nominal,termine,7.844,100.0,True,130.9,29.36,0.483,0.344,0.093,0,0,True,False,True,maison2:inaccessible,99.2,92.0,64.6
+essai_B_02,B,nominal,termine,8.176,100.0,True,131.2,29.24,0.502,0.367,0.083,0,0,True,False,True,maison2:inaccessible,99.1,90.4,64.4
+essai_B_03,B,nominal,termine,7.72,100.0,True,131.2,29.26,0.503,0.368,0.075,0,0,True,False,True,maison2:inaccessible,99.4,93.0,64.0
+essai_B_04,B,nominal,termine,7.788,100.0,True,130.3,29.1,0.493,0.36,0.078,0,0,True,False,True,maison2:inaccessible,99.3,93.0,64.5
+essai_B_05,B,nominal,termine,8.18,100.0,True,130.9,29.16,0.495,0.358,0.08,0,0,True,False,True,maison2:inaccessible,99.3,91.3,64.0
+essai_B_06,B,nominal,termine,8.2,100.0,True,130.7,29.27,0.494,0.356,0.054,0,0,True,False,True,maison2:inaccessible,99.9,98.6,64.2
+essai_B_07,B,nominal,termine,8.216,100.0,True,130.7,29.1,0.501,0.365,0.064,0,0,True,False,True,maison2:inaccessible,99.4,93.7,64.1
+essai_B_08,B,nominal,termine,7.792,100.0,True,130.2,29.07,0.492,0.354,0.062,0,0,True,False,True,maison2:inaccessible,99.9,99.3,63.9
+essai_B_09,B,nominal,termine,8.3,100.0,True,131.1,29.16,0.48,0.349,0.059,0,0,True,False,True,maison2:inaccessible,99.7,96.9,64.3

@@ -1,0 +1,7 @@
+image: cas_debris_B.pgm
+mode: trinary
+resolution: 0.05
+origin: [-1.254, -4.840, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

@@ -1,0 +1,9 @@
+essai,arch,case,status,t0_sim,success_rate,mission_success,time_s,path_length_m,min_scan_m,min_clearance_m,loc_rmse_m,collisions,flood_entries,returned,safe_stop,stopped_at_end,echecs
+cas_coupure_A,A,coupure,arret_sur_capteur,7.164,0.0,False,16.0,2.8,0.669,0.484,0.082,0,0,,True,True,ecole:capteur
+cas_coupure_B,B,coupure,arret_sur_capteur,7.6,0.0,False,16.1,2.87,0.646,0.452,0.014,0,0,,True,True,ecole:capteur
+cas_debris_A,A,debris,termine,7.5,100.0,True,141.1,30.07,0.277,0.139,0.102,0,0,True,False,True,maison2:inaccessible
+cas_debris_B,B,debris,termine,7.744,100.0,True,145.8,30.33,0.229,0.095,0.059,0,0,True,False,True,maison2:inaccessible
+cas_localisation_A,A,localisation,arret_sur_localisation,6.6,0.0,False,20.6,2.86,0.61,0.42,0.466,0,0,False,True,True,ecole:localisation
+cas_localisation_B,B,localisation,arret_sur_localisation,7.736,20.0,False,31.6,5.18,0.578,0.419,0.011,0,0,True,True,True,ecole:localisation
+cas_pluie_A,A,pluie,termine,7.108,100.0,True,203.3,29.57,,0.181,0.11,0,0,True,False,True,maison2:inaccessible
+cas_pluie_B,B,pluie,termine,7.84,40.0,False,158.1,23.74,,0.205,0.053,0,0,False,False,True,maison1:echec csb:echec maison2:inaccessible
