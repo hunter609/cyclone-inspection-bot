@@ -94,11 +94,21 @@ def main():
         summary[f'{c}_ec'] = g[c].std().round(3)
     summary.T.to_csv(RES / 'resume.csv', header=[f'arch_{a}' for a in summary.index])
     print(summary.T.to_string())
+    from scipy.stats import ttest_ind
+    tests = []
+    for c in ('time_s', 'path_length_m', 'min_clearance_m', 'loc_rmse_m'):
+        a, b = trials[trials.arch == 'A'][c], trials[trials.arch == 'B'][c]
+        if len(a) > 1 and len(b) > 1:
+            t = ttest_ind(a, b, equal_var=False)
+            tests.append({'metrique': c, 'moyenne_A': round(a.mean(), 3), 'moyenne_B': round(b.mean(), 3),
+                          'ecart_B_moins_A': round(b.mean() - a.mean(), 3), 'p_welch': float(f'{t.pvalue:.2g}')})
+    pd.DataFrame(tests).to_csv(RES / 'tests_welch.csv', index=False)
+    print(pd.DataFrame(tests).to_string(index=False))
 
     fig, axes = plt.subplots(2, 3, figsize=(11, 6.5))
     for ax, (col, label) in zip(axes.flat, METRICS.items()):
         data = [trials[trials.arch == a][col].dropna() for a in ('A', 'B')]
-        ax.boxplot(data, tick_labels=['A (AMCL)', 'B (SLAM)'])
+        ax.boxplot(data, labels=['A (AMCL)', 'B (SLAM)'])
         for i, d in enumerate(data, 1):
             ax.plot([i] * len(d), d, 'k.', alpha=0.5)
         ax.set_title(label, fontsize=10)
