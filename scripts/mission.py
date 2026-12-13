@@ -219,12 +219,13 @@ class Mission(BasicNavigator):
             if not self.plannable(g['x'], g['y']):
                 self.spin_for(2.0)
                 if not self.plannable(g['x'], g['y']):
-                    results.append({**g, 'result': 'inaccessible', 'error_m': None})
+                    results.append({**g, 'result': 'inaccessible', 'error_m': None,
+                                    't_end': round(self.now() - t0, 1)})
                     self.get_logger().warn(f"{g['name']} inaccessible : point abandonné")
                     continue
             r = self.drive(g['name'], g['x'], g['y'], t0, safety=self.route != 'mapping')
             err = math.dist(self.truth[:2], (g['x'], g['y']))
-            results.append({**g, 'result': r, 'error_m': round(err, 3)})
+            results.append({**g, 'result': r, 'error_m': round(err, 3), 't_end': round(self.now() - t0, 1)})
             self.get_logger().info(f"{g['name']} : {r} (écart réel {err:.2f} m, position réelle "
                                    f"{self.truth[0]:.2f} {self.truth[1]:.2f} {self.truth[2]:.2f})")
             if r == 'capteur':
@@ -251,7 +252,7 @@ class Mission(BasicNavigator):
         n_reach = sum(g['reachable'] for g in goals)
         success = (reached + bool(returned)) / (n_reach + 1)
         report = {
-            'arch': self.arch, 'case': self.case, 'status': status,
+            'arch': self.arch, 'case': self.case, 'status': status, 't0_sim': round(t0, 3),
             'success_rate': round(100 * success, 1),
             'mission_success': bool(reached == n_reach and returned and not self.collisions
                                     and not self.flood_entries),
