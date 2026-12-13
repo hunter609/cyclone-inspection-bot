@@ -38,6 +38,7 @@ class Mission(BasicNavigator):
         self.output = self.declare_parameter('output', '/tmp/mission.json').value
         self.case = self.declare_parameter('case', 'nominal').value
         self.route = self.declare_parameter('route', 'pois').value
+        self.relocalize = self.declare_parameter('relocalisation', False).value
         share = get_package_share_directory('cyclone_robot')
         self.sc = yaml.safe_load(open(f'{share}/config/scenario.yaml'))
         x0, x1, y0, y1 = self.sc['bounds']
@@ -196,6 +197,25 @@ class Mission(BasicNavigator):
                 return 'timeout'
         return 'ok' if self.getResult() == TaskResult.SUCCEEDED else 'echec'
 
+    def recover_localization(self):
+        """A : relance la localisation globale d'AMCL puis tourne sur place jusqu'à convergence."""
+        if self.arch == 'A':
+            from std_srvs.srv import Empty
+            cli = self.create_client(Empty, 'reinitialize_global_localization')
+            if cli.wait_for_service(timeout_sec=5.0):
+                fut = cli.call_async(Empty.Request())
+                rclpy.spin_until_future_complete(self, fut, timeout_sec=5.0)
+                self.events.append([round(self.now(), 1), 'relocalisation_globale'])
+        for _ in range(4):
+            if self.state == 'OK':
+                break
+            self.spin(spin_dist=2 * math.pi, time_allowance=40)
+            while not self.isTaskComplete():
+                self.sample()
+                self.spin_for(0.2)
+            self.spin_for(2.0)
+        self.events.append([round(self.now(), 1), f'relocalisation:{self.state}'])
+
     def plannable(self, x, y):
         start = self.pose(0, 0)
         path = self.getPath(start, self.pose(x, y), use_start=False)
@@ -238,6 +258,8 @@ class Mission(BasicNavigator):
         if status != 'arret_sur_capteur':
             if status == 'arret_sur_localisation':
                 self.spin_for(3.0)
+                if self.relocalize:
+                    self.recover_localization()
             bx, by = self.sc['base'][:2]
             r = self.drive('base', bx, by, t0, safety=False)
             returned = r == 'ok' and math.dist(self.truth[:2], (bx, by)) < 0.5

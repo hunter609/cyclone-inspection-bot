@@ -63,7 +63,7 @@ def setup(context):
         node('ros_gz_bridge', 'parameter_bridge', parameters=[{'config_file': cfg('bridge.yaml')}]),
         node('robot_state_publisher', 'robot_state_publisher', parameters=[{'robot_description': urdf}]),
         node('robot_localization', 'ekf_node', 'ekf_filter_node', [ekf_file]),
-        node('cyclone_robot', 'scan_injector.py', 'scan_injector'),
+        node('cyclone_robot', 'scan_injector.py', 'scan_injector', [{'filter': get('filtre_lidar') == 'true'}]),
         node('cyclone_robot', 'safety_supervisor.py', 'safety_supervisor', [{'arch': arch}]),
         # masques : zone inondée (interdite) et zone boueuse (vitesse limitée)
         node('nav2_map_server', 'map_server', 'keepout_mask_server', [
@@ -109,7 +109,8 @@ def setup(context):
         actions.append(node('rviz2', 'rviz2', arguments=['-d', os.path.join(share, 'rviz', 'cyclone.rviz')]))
     if get('mission') == 'true':
         actions.append(node('cyclone_robot', 'mission.py', 'mission', [
-            {'arch': arch, 'output': get('output'), 'case': get('case'), 'route': get('route')}],
+            {'arch': arch, 'output': get('output'), 'case': get('case'), 'route': get('route'),
+             'relocalisation': get('relocalisation') == 'true'}],
             on_exit=[] if get('stay') == 'true' else _shutdown()))
     return actions
 
@@ -123,6 +124,7 @@ def _shutdown():
 def generate_launch_description():
     defaults = {'arch': 'A', 'world': 'apres', 'x': '0.0', 'y': '0.0', 'yaw': '0.0', 'map': '',
                 'gui': 'false', 'rviz': 'false', 'mission': 'true', 'output': '/tmp/mission.json',
-                'case': 'nominal', 'route': 'pois', 'stay': 'false'}
+                'case': 'nominal', 'route': 'pois', 'stay': 'false',
+                'filtre_lidar': 'false', 'relocalisation': 'false'}
     return LaunchDescription([DeclareLaunchArgument(k, default_value=v) for k, v in defaults.items()]
                              + [OpaqueFunction(function=setup)])
