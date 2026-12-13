@@ -1,0 +1,44 @@
+# Source unique du quartier. Unités : mètres, repère monde = repère carte (base en 0,0).
+# Boîtes : [x_min, x_max, y_min, y_max, hauteur]
+bounds: [-1.2, 10.2, -4.7, 4.7]
+base: [0.0, 0.0, 0.0]
+buildings:            # présents avant ET après
+  b1_nord_ouest: [0.8, 3.0, 1.0, 2.6, 1.0]
+  b2_nord_centre: [4.4, 6.6, 1.0, 2.6, 1.4]
+  b3_nord_est: [8.0, 9.0, 1.0, 2.6, 0.8]
+  b4_sud_ouest: [0.8, 3.0, -2.6, -1.0, 1.2]
+  b5_sud_centre: [4.4, 6.6, -2.6, -1.0, 0.9]
+  b6_sud_est: [8.0, 9.0, -2.6, -1.0, 1.1]
+  b7_annexe: [5.0, 6.0, 4.1, 4.7, 0.7]
+  # repères dissymétriques : évitent les fausses fermetures de boucle du SLAM
+  pilier_1: [-1.2, -0.75, 1.5, 1.9, 0.8]
+  pilier_2: [-1.2, -0.9, -2.2, -1.4, 0.8]
+  pilier_3: [2.4, 2.75, 4.35, 4.7, 0.8]
+  pilier_4: [7.7, 8.5, -4.7, -4.35, 0.8]
+  pilier_5: [9.85, 10.2, 1.7, 2.0, 0.8]
+  auvent_1: [3.0, 3.25, -2.2, -1.9, 0.8]
+  auvent_2: [6.6, 6.9, 2.0, 2.25, 0.8]
+damage:               # uniquement après le cyclone
+  route_effondree: [5.2, 5.8, -1.0, 1.0, 0.5]
+  debris_rue_centrale: [1.8, 2.3, 0.2, 0.7, 0.4]
+  mur_effondre: [8.35, 8.65, 0.2, 1.0, 0.4]
+  arbre_couche: [8.3, 8.55, -3.8, -2.6, 0.3]
+  debris_csb: [6.1, 6.5, -4.4, -4.0, 0.4]
+  debris_ruelle: [3.0, 3.45, 1.35, 1.85, 0.4]
+  toles_nord: [2.6, 3.0, 4.2, 4.7, 0.4]
+flood: [1.2, 3.3, -4.7, -2.6]     # Keepout Zone
+mud: [3.0, 4.6, 2.6, 4.7]         # Speed Filter
+mud_speed_percent: 50
+# Ordre de visite. reachable=false : cas limite (dans la zone inondée)
+pois:
+  - {name: ecole,   x: 1.9, y: 3.4,  reachable: true}
+  - {name: maison1, x: 7.3, y: 3.5,  reachable: true}
+  - {name: pont,    x: 9.6, y: 0.0,  reachable: true}
+  - {name: csb,     x: 5.4, y: -3.5, reachable: true}
+  - {name: maison2, x: 2.2, y: -3.7, reachable: false}
+# Trajet utilisé une seule fois pour construire la carte d'avant le cyclone
+mapping_route:
+  [[0.0, 3.5], [1.9, 3.5], [3.7, 3.5], [5.5, 3.3], [7.3, 3.5], [9.6, 3.5], [9.6, 0.0],
+   [9.6, -3.5], [7.3, -3.5], [5.4, -3.5], [3.7, -3.5], [1.9, -3.5], [0.0, -3.5], [0.0, 0.0],
+   [2.0, 0.0], [3.7, 0.0], [3.7, 1.8], [3.7, -1.8], [5.5, 0.0], [7.3, 0.0], [7.3, 1.8],
+   [7.3, -1.8], [7.3, 0.0], [3.7, 0.0], [0.0, 0.0]]
