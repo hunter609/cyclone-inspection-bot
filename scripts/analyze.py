@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Résume results/raw/*.json : CSV, moyenne ± écart-type et graphiques A contre B."""
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -8,6 +9,8 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import pandas as pd
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 PKG = Path(__file__).resolve().parents[1]
 RES = PKG / 'results'
@@ -43,7 +46,37 @@ def draw_scene(ax, sc):
     ax.set(xlim=(x0, x1), ylim=(y0, y1), aspect='equal', xlabel='x (m)', ylabel='y (m)')
 
 
+def figures_monde(sc):
+    fig, ax = plt.subplots(figsize=(7, 5.8))
+    draw_scene(ax, sc)
+    ax.plot(*sc['base'][:2], 's', color='tab:orange', ms=10)
+    ax.annotate('base', sc['base'][:2], fontsize=8)
+    fig.tight_layout()
+    fig.savefig(RES / 'scene_apres.png', dpi=150)
+    plt.close(fig)
+
+
+def figure_cartes():
+    from cyclone_robot.geometry import read_pgm
+    maps = [('Carte d\'avant (utilisée par A)', PKG / 'maps' / 'carte_avant.pgm')]
+    last_b = sorted((RES / 'raw').glob('essai_B_*.pgm'))
+    if last_b:
+        maps.append(('Carte construite par B (essai 0)', last_b[0]))
+    maps.append(('Carte vraie après le cyclone', PKG / 'maps' / 'verite_apres.pgm'))
+    fig, axes = plt.subplots(1, len(maps), figsize=(4.2 * len(maps), 3.8))
+    for ax, (title, f) in zip(axes, maps):
+        ax.imshow(read_pgm(f), cmap='gray', origin='lower', vmin=0, vmax=255)
+        ax.set_title(title, fontsize=10)
+        ax.axis('off')
+    fig.tight_layout()
+    fig.savefig(RES / 'cartes.png', dpi=150)
+    plt.close(fig)
+
+
 def main():
+    sc = yaml.safe_load((PKG / 'config/scenario.yaml').read_text())
+    figures_monde(sc)
+    figure_cartes()
     trials = load('essai_*.json')
     if trials.empty:
         raise SystemExit('Aucun essai dans results/raw')
@@ -72,7 +105,6 @@ def main():
     fig.tight_layout()
     fig.savefig(RES / 'comparaison_AB.png', dpi=150)
 
-    sc = yaml.safe_load((PKG / 'config/scenario.yaml').read_text())
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.5))
     for ax, arch in zip(axes, 'AB'):
         draw_scene(ax, sc)
