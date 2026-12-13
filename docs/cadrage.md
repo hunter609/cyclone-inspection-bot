@@ -11,13 +11,13 @@ TurtleBot3 Waffle simulé, différentiel. LiDAR 2D 360° (3,5 m), encodeurs de r
 v = r(ωR + ωL)/2, ω = r(ωR − ωL)/L, avec r = 0,033 m et L = 0,287 m. Non holonome, 0,26 m/s maximum.
 
 ## Architecture
-LiDAR → EKF (odométrie + IMU) → AMCL (A) ou slam_toolbox (B) → A\* (NavFn) → Regulated Pure Pursuit →
+LiDAR → EKF (odométrie + IMU) → AMCL (A) ou slam_toolbox (B) → A* (Smac Planner 2D) → Regulated Pure Pursuit →
 lissage → Collision Monitor → moteurs. Superviseur de sûreté, Keepout Zone, Speed Filter, rosbag2.
 
 ## Critères de réussite et métriques
 Points accessibles atteints à moins de 0,5 m, aucune collision, jamais dans la zone inondée, retour à la base,
 arrêt propre en cas de danger ou de panne. Métriques : taux de succès, temps, longueur, distance minimale
-aux obstacles, RMSE de localisation, qualité de la carte (B). Au moins 10 essais par architecture et
+aux obstacles, RMSE de localisation, qualité de la carte (B). 10 essais pour B (architecture retenue), 5 pour A (référence) et
 4 cas limites.
 
 ## Rôles (à attribuer)
