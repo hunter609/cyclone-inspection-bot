@@ -72,7 +72,7 @@ def attempt_run(name, launch_args, record, save_map, timeout, managers):
         while not out.exists() and sim.poll() is None and time.time() - start < timeout:
             time.sleep(2)
             text = (RESULTS / 'logs' / f'{name}.log').read_text(errors='ignore')
-            if 'process has died' in text:
+            if 'process has died' in text and not out.exists():   # pas les arrêts de fin de mission
                 print(f'{name}: un nœud est mort', flush=True)
                 break
             if time.time() - start > 90 and text.count('Managed nodes are active') < managers:
@@ -106,7 +106,7 @@ def start_pose(i):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=['map', 'trials', 'cases', 'one'])
+    ap.add_argument('what', choices=['map', 'trials', 'cases', 'one', 'improve'])
     ap.add_argument('--arch', default='AB')
     ap.add_argument('-n', type=int, default=10)
     ap.add_argument('--first', type=int, default=0)
@@ -126,6 +126,18 @@ def main():
         for i in range(a.first, a.first + a.n):
             for arch in a.arch:        # A et B alternés : mêmes conditions machine
                 run_one(f'essai_{arch}_{i:02d}', {'arch': arch, **start_pose(i)}, record=not a.no_bag)
+    elif a.what == 'improve':
+        # améliorations testées à part (préfixe amel_) : filtre LiDAR et relocalisation globale
+        for arch in 'BA':
+            run_one(f'amel_pluie_filtre_{arch}', {'arch': arch, 'case': 'pluie', 'filtre_lidar': 'true',
+                                                  **start_pose(0)}, record=not a.no_bag)
+        for arch in 'AB':
+            run_one(f'amel_localisation_reloc_{arch}', {'arch': arch, 'case': 'localisation',
+                                                         'relocalisation': 'true', **start_pose(0)},
+                    record=not a.no_bag)
+        for i in range(a.first, a.first + a.n):     # le filtre ne dégrade-t-il pas le cas nominal ?
+            run_one(f'amel_nominal_filtre_B_{i:02d}', {'arch': 'B', 'filtre_lidar': 'true', **start_pose(i)},
+                    record=not a.no_bag)
     else:
         for case in ('debris', 'pluie', 'coupure', 'localisation'):
             for arch in a.arch:
