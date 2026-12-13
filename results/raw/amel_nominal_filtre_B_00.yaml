@@ -1,0 +1,7 @@
+image: amel_nominal_filtre_B_00.pgm
+mode: trinary
+resolution: 0.05
+origin: [-1.233, -4.756, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196
