@@ -37,6 +37,21 @@ python3 scripts/build_report.py        # docs/rapport.md -> docs/rapport.docx
 Rejeu d'un essai : `ros2 bag play results/bags/essai_A_00 --clock`.
 Tests unitaires : `colcon test --packages-select cyclone_robot && colcon test-result --verbose`.
 
+## Résultats
+Monde « après », 10 essais B et 5 essais A (moyenne ± écart-type), détail dans `results/` :
+
+| Mesure | A · AMCL, carte d'avant | B · SLAM |
+| --- | --- | --- |
+| Missions complètes | 5 / 5 | 10 / 10 |
+| Temps (s) | 133,8 ± 0,4 | 130,7 ± 0,4 |
+| Longueur (m) | 29,18 ± 0,09 | 29,19 ± 0,09 |
+| Dégagement minimal (m) | 0,34 ± 0,01 | 0,36 ± 0,01 |
+| RMSE de localisation (m) | 0,103 ± 0,005 | 0,070 ± 0,013 |
+
+Cas limites : débris contourné par A et B ; sous la pluie, A finit la mission, B atteint 2 points sur 4 ;
+coupure du LiDAR, arrêt en 1 s pour les deux ; perte de localisation, seul B rentre à la base. Aucune collision.
+Les rosbags (environ 30 Mo par essai) ne sont pas versionnés.
+
 ## Arborescence
 | Dossier | Contenu |
 | --- | --- |

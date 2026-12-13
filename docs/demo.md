@@ -51,13 +51,19 @@ enregistré.
 **Localisation (5:12).** Dernier cas : l'estimation de position devient très incertaine. Le superviseur arrête la
 mission, puis le robot tente de rentrer à la base.
 
-**Bilan (5:32).** Le tableau résume ces quatre cas limites, pour chaque architecture.
+**Bilan (5:32).** Les deux architectures évitent le débris et s'arrêtent en une seconde quand le LiDAR se coupe.
+Sous la pluie, A finit la mission alors que B manque deux points et ne rentre pas : les faux échos
+s'impriment dans sa carte. Il reste arrêté, sans collision.
+Après une perte de localisation, seul B parvient à rentrer à la base.
 
 ## Membre 3 · Planification, commande et résultats (5:47 – 7:46)
 **Résultats (5:47).** Nous avons fait dix essais complets en B et cinq en A, dans le même monde, avec un départ
-légèrement différent à chaque fois. [Lire les chiffres de la diapositive : succès, temps, longueur, RMSE.]
+légèrement différent à chaque fois. Les quinze missions sont complètes, sans aucune collision. B met 131 secondes
+contre 134 pour A, pour un trajet identique de 29 mètres.
 
-**Graphiques (6:09).** [Commenter : quelle architecture est la plus rapide, la plus fiable, la mieux localisée.]
+**Graphiques (6:09).** Chaque point est un essai. La différence la plus nette est la localisation : 7 centimètres
+d'erreur pour B, 10 pour A, car la carte d'avant ne contient pas les dégâts. Les écarts sont faibles mais
+statistiquement significatifs.
 
 **Trajectoires et cartes (6:27).** Les trajectoires réelles montrent les détours imposés par les dégâts. À droite,
 la carte construite par B ressemble à la carte vraie, alors que la carte d'avant ne contient aucun débris.
@@ -67,7 +73,8 @@ ou si le LiDAR se tait plus d'une seconde. Nos limites : tout est simulé, l'eau
 masques, et A n'a que cinq essais.
 
 **Conclusion (7:28).** Nous avons une chaîne complète et mesurée, de la perception jusqu'à l'action, reproductible
-en une commande. [Phrase de conclusion selon les résultats.] Merci.
+en une commande. Dans notre quartier, la carte d'avant reste utilisable, mais le SLAM localise mieux et se
+remet d'une perte de localisation : nous retenons B, en filtrant mieux le LiDAR sous la pluie. Merci.
 
 ## Questions probables
 - Pourquoi A* et pas Dijkstra ? Même chemin optimal, mais A* explore moins grâce à l'heuristique ; NavFn échouait.

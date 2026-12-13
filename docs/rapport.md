@@ -45,10 +45,43 @@ Le robot est non holonome (pas de déplacement latéral) et tourne sur place qua
 **Comparaison.** La comparaison porte sur deux architectures complètes de localisation et cartographie (A et B), avec planificateur, contrôleur, paramètres et sûreté identiques.
 
 ## 5. Protocole, résultats et incidents
-<!-- RESULTATS -->
+**Protocole.** Chaque essai lance une simulation neuve (Gazebo, Nav2, localisation, mission) et l'enregistre avec rosbag2. Le départ varie à chaque essai (±0,15 m, ±10°, graine fixée : mêmes départs pour A et B). Nous avons fait 10 essais pour B, l'architecture retenue, et 5 pour A, la référence, dans le même monde « après », puis 4 cas limites pour chaque architecture. Le taux de succès compte les 4 points accessibles atteints à moins de 0,5 m et le retour à la base ; le temps et la longueur sont mesurés sur la vraie pose de Gazebo ; la distance minimale aux obstacles est donnée par le LiDAR et, plus strictement, par le dégagement réel entre le contour du robot et les obstacles ; la localisation est mesurée par la RMSE de position.
+
+**Résultats nominaux.** Les 15 missions sont complètes : 4 points sur 4, maison n°2 abandonnée à chaque fois, retour à la base, aucune collision, aucune entrée dans la zone inondée. Les écarts entre A et B sont faibles mais significatifs (test de Welch) :
+
+| Mesure (moyenne ± écart-type) | A · AMCL, carte d'avant (5) | B · SLAM (10) | p (Welch) |
+| --- | --- | --- | --- |
+| Missions complètes | 5 / 5 | 10 / 10 | |
+| Temps de mission (s) | 133,8 ± 0,4 | 130,7 ± 0,4 | < 10⁻⁵ |
+| Longueur du trajet (m) | 29,18 ± 0,09 | 29,19 ± 0,09 | 0,85 |
+| Distance minimale LiDAR (m) | 0,47 ± 0,01 | 0,49 ± 0,01 | |
+| Dégagement minimal réel (m) | 0,34 ± 0,01 | 0,36 ± 0,01 | 6·10⁻⁴ |
+| RMSE de localisation (m) | 0,103 ± 0,005 | 0,070 ± 0,013 | 10⁻⁵ |
+
+B localise mieux que A (0,07 contre 0,10 m) : AMCL confronte le LiDAR à une carte qui ne contient pas les dégâts, ce qui biaise légèrement son estimation, alors que le SLAM les intègre. Le chemin a la même longueur, mais B est 3 s plus rapide (2 %), probablement parce qu'une meilleure localisation demande moins de corrections à l'approche des buts. Notre hypothèse de départ (A plus rapide quand les dégâts sont légers) n'est donc pas confirmée dans ce quartier. La carte produite par B est juste à 99,5 % ± 0,3 sur les cases observées, et 94,8 % ± 3,5 de ses cases occupées correspondent à un vrai obstacle (couverture de 64 % de la grille : l'intérieur des bâtiments n'est jamais observé).
+
+![Figure 2 : A contre B sur les six métriques (chaque point est un essai).](../results/comparaison_AB.png){16}
+
+**Cas limites.**
+
+| Cas | A · AMCL | B · SLAM |
+| --- | --- | --- |
+| Débris qui tombe à 0,8 m devant le robot | contourné, mission complète (141 s, 0,14 m) | contourné, mission complète (146 s, 0,10 m) |
+| LiDAR sous la pluie (bruit, 10 % d'échos perdus, faux échos) | mission complète, plus lente (203 s) | 2 points sur 4 et pas de retour à la base : les faux échos s'impriment dans la carte SLAM, le planificateur juge le robot « dans un obstacle » et abandonne ; robot arrêté, aucune collision |
+| Coupure du LiDAR | arrêt en 1,0 s, robot immobile | arrêt en 1,1 s, robot immobile |
+| Perte de localisation | arrêt en 0,1 s ; AMCL reste perdu, retour impossible, robot arrêté | arrêt en 0,1 s ; retour à la base réussi |
+| Maison n°2 dans la zone inondée | abandonnée à chaque essai | abandonnée à chaque essai |
+
+La route effondrée est présente dans tous les essais : le chemin direct par la rue centrale est coupé et les deux architectures passent par une autre rue.
+
+![Figure 3 : carte d'avant utilisée par A, carte construite par B pendant une mission, et carte vraie après le cyclone.](../results/cartes.png){16}
+
+**Incidents et corrections.** Les essais ont révélé plusieurs défauts, corrigés et couverts par un test : (1) fausses fermetures de boucle du SLAM dans un quartier répétitif, qui décalaient la carte de plusieurs mètres, d'où les repères dissymétriques et des critères de boucle plus stricts ; (2) les cartes de coûts ignoraient tout le LiDAR (hauteur maximale d'obstacle nulle par défaut dans Nav2 Jazzy), ce qui faisait foncer A dans les dégâts absents de sa carte ; (3) NavFn en mode A* échouait parfois, remplacé par Smac Planner 2D ; (4) deux passages de 0,55 et 0,85 m, planifiables mais impossibles à suivre, bloquaient le robot sur l'arrêt d'urgence. Avant ces corrections, A n’atteignait que 40 à 80 % des points selon les essais.
 
 ## 6. Sûreté, limites et contributions
 **Sûreté.** (1) *Collision Monitor* : arrêt si au moins 4 points LiDAR entrent dans une zone de 0,30 m devant le robot, orientée selon le sens du mouvement. (2) Perte de capteur : sans donnée LiDAR pendant plus de 1 s, le *Collision Monitor* et le superviseur imposent une vitesse nulle. (3) Perte de localisation : si la variance de position dépasse 1 m², la mission s'arrête puis le robot tente un retour à la base. (4) Journalisation et rejeu : chaque essai est enregistré avec rosbag2 (format MCAP) et rejouable avec `ros2 bag play`.
+
+**Ce que nous concluons.** Dans ce quartier, la carte d'avant reste utilisable si la carte de coûts intègre le LiDAR en direct, mais le SLAM localise mieux, va un peu plus vite et se remet d'une perte de localisation ; en contrepartie, il est plus sensible au bruit du LiDAR, qui pollue sa carte. Nous retenons B, avec un filtrage du LiDAR (filtre médian, rejet des échos isolés) comme amélioration prioritaire.
 
 **Limites.** Résultats en simulation seulement ; boue et eau signalées par masques ; un seul quartier ; rendu sans carte graphique sous WSL (simulation à environ 0,6 fois le temps réel, sans effet sur les mesures exprimées en temps simulé) ; en B, la perte de localisation est injectée sur la covariance publiée, elle teste donc la chaîne de sûreté et non un vrai décrochage du SLAM ; A repose sur 5 essais seulement.
 
