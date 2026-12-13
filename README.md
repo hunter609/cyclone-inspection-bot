@@ -31,8 +31,6 @@ python3 scripts/run_trials.py trials --arch B        # 10 essais B, avec rosbag
 python3 scripts/run_trials.py trials --arch A -n 5   # 5 essais A (référence)
 python3 scripts/run_trials.py cases    # 4 cas limites x 2 architectures
 python3 scripts/analyze.py             # CSV et graphiques dans results/
-python3 scripts/make_video.py          # vidéo de démonstration results/demo.mp4
-python3 scripts/build_report.py        # docs/rapport.md -> docs/rapport.docx
 ```
 Rejeu d'un essai : `ros2 bag play results/bags/essai_A_00 --clock`.
 Tests unitaires : `colcon test --packages-select cyclone_robot && colcon test-result --verbose`.

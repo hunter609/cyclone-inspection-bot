@@ -7,3 +7,10 @@ results/raw/test_*
 results/raw/carte_avant.*
 results/demo.mp4
 results/apercu/
+results/medias/
+
+# outils personnels de mise en forme (non versionnés)
+scripts/build_report.py
+scripts/make_video.py
+scripts/export_media.py
+scripts/word_export.ps1
