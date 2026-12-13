@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.8)
+project(cyclone_robot)
+find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+ament_python_install_package(${PROJECT_NAME})
+install(PROGRAMS scripts/mission.py scripts/scan_injector.py scripts/safety_supervisor.py
+  DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY config launch worlds maps models rviz DESTINATION share/${PROJECT_NAME})
+if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(test_geometry test/test_geometry.py)
+endif()
+ament_package()

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+results/bags/
+results/logs/
+results/raw/test_*
+results/raw/carte_avant.*
