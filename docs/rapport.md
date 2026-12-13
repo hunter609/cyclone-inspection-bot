@@ -1,6 +1,4 @@
 # Robot d'inspection après un cyclone : carte d'avant ou SLAM en direct ?
-> Mini-projet de robotique mobile · Master 2 SDIA · Université de Fianarantsoa · cours du Dr Iadaloharivola Randria
-> Groupe : [membre 1], [membre 2], [membre 3], [membre 4], [membre 5] · Code : github.com/hunter609/cyclone-inspection-bot
 
 ## 1. Mission et état de l'art ciblé
 En février 2026, les cyclones Fytia puis Gezani ont touché plus de 681 000 personnes à Madagascar, et l'état de catastrophe nationale a été déclaré le 12 février (OMS, Health Cluster). Après un cyclone, débris, arbres couchés, murs effondrés et zones inondées rendent la carte d'avant périmée, et envoyer des secouristes à pied est dangereux. Les moyens aériens existent (formation drones du PAM en 2018, cartographie de crise de MapAction depuis 2012), mais un drone ne vérifie pas l'accès au sol : entrée d'un bâtiment, passage sous les arbres, praticabilité réelle d'une rue.
@@ -20,7 +18,7 @@ Le robot est non holonome (pas de déplacement latéral) et tourne sur place qua
 
 **Limites de mobilité.** Vitesse maximale 0,26 m/s, aucune traversée d'eau, de marches ni de gros débris. Elles justifient la zone interdite (inondation, *Keepout Zone* de Nav2) et la vitesse réduite à 50 % dans la boue (*Speed Filter*). Eau et boue sont signalées au robot par des masques, comme le ferait une équipe de secours qui balise une zone ; elles ne sont pas simulées physiquement.
 
-**Architecture (ROS 2 Jazzy, Nav2).** Boucle percevoir → se localiser → planifier → commander → surveiller : LiDAR, encodeurs et IMU ; filtre de Kalman étendu (EKF, robot_localization) qui fusionne odométrie et IMU ; localisation A ou B ; planificateur global A* (Smac Planner 2D) ; contrôleur local *Regulated Pure Pursuit* ; lissage des vitesses ; *Collision Monitor* ; moteurs. Un superviseur de sûreté surveille le LiDAR et l'incertitude de localisation. Une seule commande lance l'ensemble : `ros2 launch cyclone_robot bringup.launch.py arch:=B`.
+**Architecture (ROS 2 Jazzy, Nav2).** Boucle percevoir → se localiser → planifier → commander → surveiller : LiDAR, encodeurs et IMU ; filtre de Kalman étendu (EKF, robot_localization) qui fusionne odométrie et IMU ; localisation A ou B ; planificateur global A\* (Smac Planner 2D) ; contrôleur local *Regulated Pure Pursuit* ; lissage des vitesses ; *Collision Monitor* ; moteurs. Un superviseur de sûreté surveille le LiDAR et l'incertitude de localisation. Une seule commande lance l'ensemble : `ros2 launch cyclone_robot bringup.launch.py arch:=B`.
 
 **Monde.** Le quartier (11,4 m × 9,4 m, 7 bâtiments, 7 repères fixes) existe en deux versions générées depuis un même fichier `scenario.yaml` : « avant » et « après » le cyclone. Après : route effondrée qui coupe la rue centrale, mur effondré, arbre couché, trois zones de débris, zone inondée et zone boueuse. Un test automatique vérifie que chaque passage est soit fermé (< 0,4 m), soit franchissable avec marge (> 0,8 m).
 
@@ -36,7 +34,7 @@ Le robot est non holonome (pas de déplacement latéral) et tourne sur place qua
 **Mesure de localisation.** Erreur de position entre la pose estimée (transformation map → base_footprint) et la vraie pose donnée par Gazebo, échantillonnée à 5 Hz, résumée par sa RMSE. La qualité de la carte de B est comparée à la carte vraie du monde « après » : exactitude des cases connues, précision des cases occupées et couverture.
 
 ## 4. Planification et commande
-**Planification globale.** A* sur la grille de coûts (Smac Planner 2D, 8-connexité, f(n) = g(n) + h(n)). Le coût de déplacement pénalise la proximité des obstacles (gonflement de 0,6 m), ce qui centre le chemin dans les rues. NavFn, essayé d'abord, échouait parfois en mode A* (« potentiel légal mais aucun chemin ») : nous l'avons remplacé. La replanification a lieu à chaque cycle de l'arbre de comportement : quand le LiDAR découvre un débris, le chemin est recalculé.
+**Planification globale.** A\* sur la grille de coûts (Smac Planner 2D, 8-connexité, f(n) = g(n) + h(n)). Le coût de déplacement pénalise la proximité des obstacles (gonflement de 0,6 m), ce qui centre le chemin dans les rues. NavFn, essayé d'abord, échouait parfois en mode A\* (« potentiel légal mais aucun chemin ») : nous l'avons remplacé. La replanification a lieu à chaque cycle de l'arbre de comportement : quand le LiDAR découvre un débris, le chemin est recalculé.
 
 **Suivi de trajectoire.** *Regulated Pure Pursuit* : le robot vise un point à 0,35 m devant lui sur le chemin, tourne d'abord sur place si l'écart d'orientation dépasse 0,5 rad, et ralentit près des obstacles et à l'approche du but. Comportements de secours : recul, rotation, attente.
 
@@ -47,8 +45,9 @@ Le robot est non holonome (pas de déplacement latéral) et tourne sur place qua
 ## 5. Protocole, résultats et incidents
 **Protocole.** Chaque essai lance une simulation neuve (Gazebo, Nav2, localisation, mission) et l'enregistre avec rosbag2. Le départ varie à chaque essai (±0,15 m, ±10°, graine fixée : mêmes départs pour A et B). Nous avons fait 10 essais pour B, l'architecture retenue, et 5 pour A, la référence, dans le même monde « après », puis 4 cas limites pour chaque architecture. Le taux de succès compte les 4 points accessibles atteints à moins de 0,5 m et le retour à la base ; le temps et la longueur sont mesurés sur la vraie pose de Gazebo ; la distance minimale aux obstacles est donnée par le LiDAR et, plus strictement, par le dégagement réel entre le contour du robot et les obstacles ; la localisation est mesurée par la RMSE de position.
 
-**Résultats nominaux.** Les 15 missions sont complètes : 4 points sur 4, maison n°2 abandonnée à chaque fois, retour à la base, aucune collision, aucune entrée dans la zone inondée. Les écarts entre A et B sont faibles mais significatifs (test de Welch) :
+**Résultats nominaux.** Les 15 missions sont complètes : 4 points sur 4, maison n°2 abandonnée à chaque fois, retour à la base, aucune collision, aucune entrée dans la zone inondée. Les écarts entre A et B sont faibles mais significatifs (test de Welch, tableau 1).
 
+Tableau: Résultats nominaux dans le monde « après » (moyenne ± écart-type)
 | Mesure (moyenne ± écart-type) | A · AMCL, carte d'avant (5) | B · SLAM (10) | p (Welch) |
 | --- | --- | --- | --- |
 | Missions complètes | 5 / 5 | 10 / 10 | |
@@ -62,8 +61,9 @@ B localise mieux que A (0,07 contre 0,10 m) : AMCL confronte le LiDAR à une car
 
 ![Figure 2 : A contre B sur les six métriques (chaque point est un essai).](../results/comparaison_AB.png){16}
 
-**Cas limites.**
+**Cas limites.** Le tableau 2 résume les quatre cas limites, injectés une fois pour chaque architecture.
 
+Tableau: Comportement des deux architectures dans les cas limites
 | Cas | A · AMCL | B · SLAM |
 | --- | --- | --- |
 | Débris qui tombe à 0,8 m devant le robot | contourné, mission complète (141 s, 0,14 m) | contourné, mission complète (146 s, 0,10 m) |
@@ -76,7 +76,7 @@ La route effondrée est présente dans tous les essais : le chemin direct par la
 
 ![Figure 3 : carte d'avant utilisée par A, carte construite par B pendant une mission, et carte vraie après le cyclone.](../results/cartes.png){16}
 
-**Incidents et corrections.** Les essais ont révélé plusieurs défauts, corrigés et couverts par un test : (1) fausses fermetures de boucle du SLAM dans un quartier répétitif, qui décalaient la carte de plusieurs mètres, d'où les repères dissymétriques et des critères de boucle plus stricts ; (2) les cartes de coûts ignoraient tout le LiDAR (hauteur maximale d'obstacle nulle par défaut dans Nav2 Jazzy), ce qui faisait foncer A dans les dégâts absents de sa carte ; (3) NavFn en mode A* échouait parfois, remplacé par Smac Planner 2D ; (4) deux passages de 0,55 et 0,85 m, planifiables mais impossibles à suivre, bloquaient le robot sur l'arrêt d'urgence. Avant ces corrections, A n’atteignait que 40 à 80 % des points selon les essais.
+**Incidents et corrections.** Les essais ont révélé plusieurs défauts, corrigés et couverts par un test : (1) fausses fermetures de boucle du SLAM dans un quartier répétitif, qui décalaient la carte de plusieurs mètres, d'où les repères dissymétriques et des critères de boucle plus stricts ; (2) les cartes de coûts ignoraient tout le LiDAR (hauteur maximale d'obstacle nulle par défaut dans Nav2 Jazzy), ce qui faisait foncer A dans les dégâts absents de sa carte ; (3) NavFn en mode A\* échouait parfois, remplacé par Smac Planner 2D ; (4) deux passages de 0,55 et 0,85 m, planifiables mais impossibles à suivre, bloquaient le robot sur l'arrêt d'urgence. Avant ces corrections, A n’atteignait que 40 à 80 % des points selon les essais.
 
 ## 6. Sûreté, limites et contributions
 **Sûreté.** (1) *Collision Monitor* : arrêt si au moins 4 points LiDAR entrent dans une zone de 0,30 m devant le robot, orientée selon le sens du mouvement. (2) Perte de capteur : sans donnée LiDAR pendant plus de 1 s, le *Collision Monitor* et le superviseur imposent une vitesse nulle. (3) Perte de localisation : si la variance de position dépasse 1 m², la mission s'arrête puis le robot tente un retour à la base. (4) Journalisation et rejeu : chaque essai est enregistré avec rosbag2 (format MCAP) et rejouable avec `ros2 bag play`.
@@ -87,14 +87,21 @@ La route effondrée est présente dans tous les essais : le chemin direct par la
 
 **Limites.** Résultats en simulation seulement ; boue et eau signalées par masques ; un seul quartier ; rendu sans carte graphique sous WSL (simulation à environ 0,6 fois le temps réel, sans effet sur les mesures exprimées en temps simulé) ; en B, la perte de localisation est injectée sur la covariance publiée, elle teste donc la chaîne de sûreté et non un vrai décrochage du SLAM ; A repose sur 5 essais seulement.
 
-**Contributions.**
+**Contributions.** Le tableau 3 répartit les rôles du groupe.
 
+Tableau: Rôles et contributions des membres du groupe
 | Rôle | Membre | Contribution (fichiers, commits) |
 | --- | --- | --- |
 | 1. Système, cinématique | [nom] | modèle, limites, fiche mission (`geometry.py`) |
 | 2. Perception, localisation | [nom] | EKF, AMCL, slam_toolbox, carte d'avant, RMSE |
-| 3. Planification, commande | [nom] | Nav2, A*, Pure Pursuit, Keepout, Speed Filter |
+| 3. Planification, commande | [nom] | Nav2, A\*, Pure Pursuit, Keepout, Speed Filter |
 | 4. Simulation, intégration | [nom] | mondes, lancement, dépôt Git |
 | 5. Expérimentation, sûreté | [nom] | essais, cas limites, rosbag, analyse |
 
-**Références.** Pruski A., *Robotique mobile : la planification de trajectoire*, Hermès, 1996 · Randria I., *De la planification de trajectoires à l'aide à la décision*, thèse, 2008 · LaValle S., *Planning Algorithms*, Cambridge University Press, 2006 · Durrant-Whyte H., Bailey T., « Simultaneous Localization and Mapping », IEEE Robotics & Automation Magazine, 2006 · Macenski S. et al., documentation Nav2 et slam_toolbox · OMS Health Cluster Madagascar, 2026.
+## Références
+- Durrant-Whyte H., Bailey T., « Simultaneous Localization and Mapping », *IEEE Robotics & Automation Magazine*, 2006.
+- LaValle S., *Planning Algorithms*, Cambridge University Press, 2006.
+- Macenski S. et al., documentation de Nav2 et de slam_toolbox, Open Navigation.
+- OMS, Health Cluster Madagascar, bulletins sur les cyclones Fytia et Gezani, 2026.
+- Pruski A., *Robotique mobile : la planification de trajectoire*, Hermès, 1996.
+- Randria I., *De la planification de trajectoires à l'aide à la décision*, thèse, 2008.
