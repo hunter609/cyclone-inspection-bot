@@ -48,7 +48,15 @@ planner_server:
   ros__parameters:
     planner_plugins: [GridBased]
     expected_planner_frequency: 2.0
-    GridBased: {plugin: "nav2_navfn_planner::NavfnPlanner", use_astar: true, allow_unknown: true, tolerance: 0.3}
+    GridBased:                   # A* sur grille 8-connexe
+      plugin: "nav2_smac_planner::SmacPlanner2D"
+      tolerance: 0.3
+      allow_unknown: true
+      downsample_costmap: false
+      max_iterations: 1000000
+      max_planning_time: 2.0
+      cost_travel_multiplier: 2.0   # pousse le chemin vers le milieu des rues
+      use_final_approach_orientation: false
 
 behavior_server:
   ros__parameters:
@@ -132,7 +140,7 @@ local_costmap:
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         observation_sources: scan
-        scan: {topic: /scan, data_type: LaserScan, clearing: true, marking: true, obstacle_max_range: 2.5, raytrace_max_range: 3.0, inf_is_valid: true}
+        scan: {topic: /scan, data_type: LaserScan, clearing: true, marking: true, obstacle_max_range: 2.5, raytrace_max_range: 3.0, inf_is_valid: true, min_obstacle_height: 0.0, max_obstacle_height: 2.0}
       inflation_layer: {plugin: "nav2_costmap_2d::InflationLayer", inflation_radius: 0.6, cost_scaling_factor: 3.0}
       keepout_filter: {plugin: "nav2_costmap_2d::KeepoutFilter", filter_info_topic: /keepout_filter_info}
       speed_filter: {plugin: "nav2_costmap_2d::SpeedFilter", filter_info_topic: /speed_filter_info, speed_limit_topic: /speed_limit}
@@ -151,14 +159,16 @@ global_costmap:
       rolling_window: true     # couvre tout le quartier même quand la carte SLAM est partielle
       width: 26
       height: 26
-      footprint: "[[0.08, 0.17], [0.08, -0.17], [-0.21, -0.17], [-0.21, 0.17]]"
+      # le planificateur ne retient que le rayon inscrit : avec l'empreinte décentrée il
+      # valait 0,08 m et les chemins frôlaient les obstacles (blocage sur arrêt d'urgence)
+      robot_radius: 0.24
       plugins: [static_layer, obstacle_layer, inflation_layer]
       filters: [keepout_filter]
       static_layer: {plugin: "nav2_costmap_2d::StaticLayer", map_subscribe_transient_local: true}
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         observation_sources: scan
-        scan: {topic: /scan, data_type: LaserScan, clearing: true, marking: true, obstacle_max_range: 2.5, raytrace_max_range: 3.0, inf_is_valid: true}
+        scan: {topic: /scan, data_type: LaserScan, clearing: true, marking: true, obstacle_max_range: 2.5, raytrace_max_range: 3.0, inf_is_valid: true, min_obstacle_height: 0.0, max_obstacle_height: 2.0}
       inflation_layer: {plugin: "nav2_costmap_2d::InflationLayer", inflation_radius: 0.6, cost_scaling_factor: 3.0}
       keepout_filter: {plugin: "nav2_costmap_2d::KeepoutFilter", filter_info_topic: /keepout_filter_info}
       always_send_full_costmap: true

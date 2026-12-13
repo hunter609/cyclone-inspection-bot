@@ -66,3 +66,10 @@ def test_no_ambiguous_passage():
             d = math.hypot(max(0, rb[0] - ra[1], ra[0] - rb[1]), max(0, rb[2] - ra[3], ra[2] - rb[3]))
             assert not 0.4 <= d <= 0.8, (a, b, round(d, 2))
 
+
+def test_costmaps_keep_lidar_points():
+    """Nav2 Jazzy rejette par défaut tout point au-dessus de 0 m : le LiDAR est à ~0,17 m."""
+    nav = yaml.safe_load((Path(__file__).parents[1] / 'config/nav2.yaml').read_text())
+    for name in ('local_costmap', 'global_costmap'):
+        src = nav[name][name]['ros__parameters']['obstacle_layer']['scan']
+        assert src['max_obstacle_height'] >= 0.5, name
