@@ -73,3 +73,16 @@ def test_costmaps_keep_lidar_points():
     for name in ('local_costmap', 'global_costmap'):
         src = nav[name][name]['ros__parameters']['obstacle_layer']['scan']
         assert src['max_obstacle_height'] >= 0.5, name
+
+
+def test_scan_filter_removes_isolated_echoes():
+    import sys
+    sys.path.insert(0, str(Path(__file__).parents[1] / 'scripts'))
+    from scan_injector import filter_ranges
+    r = np.full(360, 2.0)
+    r[100] = 0.5                 # faux écho isolé (goutte de pluie)
+    r[200] = np.inf              # écho perdu isolé
+    r[300:310] = 1.0             # vrai obstacle large de 10 faisceaux
+    f = filter_ranges(r)
+    assert np.isclose(f[100], 2.0) and np.isclose(f[200], 2.0)
+    assert np.allclose(f[301:309], 1.0)
