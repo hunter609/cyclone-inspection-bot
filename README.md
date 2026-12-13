@@ -50,7 +50,9 @@ Monde « après », 10 essais B et 5 essais A (moyenne ± écart-type), détail 
 
 Cas limites : débris contourné par A et B ; sous la pluie, A finit la mission, B atteint 2 points sur 4 ;
 coupure du LiDAR, arrêt en 1 s pour les deux ; perte de localisation, seul B rentre à la base. Aucune collision.
-Les rosbags (environ 30 Mo par essai) ne sont pas versionnés.
+Améliorations en option (`filtre_lidar:=true`, `relocalisation:=true`, campagne `run_trials.py improve`) :
+sous la pluie, B filtré réussit 4 points sur 4 ; avec la relocalisation globale, A rentre après une perte de localisation.
+Guide de test manuel : `docs/test_manuel.md`. Les rosbags (environ 30 Mo par essai) ne sont pas versionnés.
 
 ## Arborescence
 | Dossier | Contenu |
