@@ -48,3 +48,21 @@ def test_map_quality():
     wrong = np.full((20, 20), -1)
     wrong[:, 2] = 100                       # mur fantôme loin du vrai mur
     assert geo.map_quality(wrong, 0.05, (0, 0), truth, 0.05, (0, 0))['map_occupied_precision_pct'] == 0
+
+
+def test_no_ambiguous_passage():
+    """Chaque passage est soit fermé (< 0,4 m), soit franchissable avec marge (> 0,8 m).
+
+    Le robot fait 0,31 m de large ; un passage de 0,4 à 0,8 m serait planifiable
+    mais impossible à suivre sans déclencher l'arrêt d'urgence.
+    """
+    x0, x1, y0, y1 = SC['bounds']
+    walls = [[x0 - .1, x0, y0, y1], [x1, x1 + .1, y0, y1], [x0, x1, y0 - .1, y0], [x0, x1, y1, y1 + .1]]
+    rects = {**SC['buildings'], **SC['damage'], **{f'mur{i}': w for i, w in enumerate(walls)}}
+    names = list(rects)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            ra, rb = rects[a], rects[b]
+            d = math.hypot(max(0, rb[0] - ra[1], ra[0] - rb[1]), max(0, rb[2] - ra[3], ra[2] - rb[3]))
+            assert not 0.4 <= d <= 0.8, (a, b, round(d, 2))
+
