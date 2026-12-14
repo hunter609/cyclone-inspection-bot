@@ -35,7 +35,7 @@ class Scatter:
         a = rng.uniform(0.008, 0.026) * big
         b, c = a * rng.uniform(0.55, 0.95), a * rng.uniform(0.3, 0.55)     # galets aplatis
         assert c * 1.7 < LOW_H
-        shade = rng.uniform(0.85, 1.1)
+        shade = (0.86, 0.97, 1.08)[rng.integers(3)]     # 3 nuances : regroupables en maillages
         color = tuple(v * shade for v in STONES[rng.integers(len(STONES))])
         self.link.visual(ellipsoid(a, b, c),          # à moitié enfoncés dans le sol
                          (x, y, GROUND_Z + c * 0.35, rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), rng.uniform(0, 6.3)),

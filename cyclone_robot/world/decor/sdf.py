@@ -47,14 +47,27 @@ def mesh(uri):
     return f'<mesh><uri>{uri}</uri></mesh>'
 
 
+BATCH = {'dir': None, 'prefix': ''}     # regroupement du décor en maillages (voir batch.py)
+BATCHABLE = ('<box>', '<ellipsoid>', '<sphere>', '<cylinder>')
+
+
+def batch_into(directory, prefix):
+    """Active le regroupement : maillages écrits dans directory, noms préfixés (avant/apres)."""
+    BATCH.update(dir=directory, prefix=prefix)
+
+
 class Link:
     """Accumule les visuels (et collisions éventuelles) d'un modèle statique à un seul lien."""
 
     def __init__(self, name):
-        self.name, self.items, self.n = name, [], 0
+        self.name, self.items, self.n, self.batches = name, [], 0, {}
 
     def visual(self, geom, pose, material, transparency=None, shadows=True, lidar=False):
-        """lidar=False : pur décor, exclu du rendu du LiDAR (voir DECOR_FLAG)."""
+        """lidar=False : pur décor, exclu du rendu du LiDAR (voir DECOR_FLAG) et regroupé
+        avec le décor de même matériau dans un seul maillage."""
+        if not lidar and transparency is None and BATCH['dir'] and geom.startswith(BATCHABLE):
+            self.batches.setdefault((material, shadows), []).append((geom, pose))
+            return
         self.n += 1
         t = f'<transparency>{transparency}</transparency>' if transparency else ''
         s = '' if shadows else '<cast_shadows>false</cast_shadows>'
@@ -66,7 +79,20 @@ class Link:
         self.items.append(f'<collision name="c{len(self.items)}"><pose>{f(*pose)}</pose>'
                           f'<geometry>{geom}</geometry></collision>')
 
+    def _flush_batches(self):
+        from .batch import MeshBatch
+        for k, ((material, shadows), prims) in enumerate(self.batches.items()):
+            mb = MeshBatch()
+            for geom, pose in prims:
+                mb.add(geom, pose)
+            uri = mb.write(BATCH['dir'] / f"lot_{BATCH['prefix']}_{self.name}_{k}.obj")
+            s = '' if shadows else '<cast_shadows>false</cast_shadows>'
+            self.items.append(f'<visual name="lot{k}"><pose>0 0 0 0 0 0</pose><geometry>{mesh(uri)}</geometry>'
+                              f'{material}{s}<visibility_flags>{DECOR_FLAG}</visibility_flags></visual>')
+        self.batches = {}
+
     def sdf(self):
+        self._flush_batches()
         if not self.items:
             return ''
         return (f'<model name="{self.name}"><static>true</static><link name="l">'

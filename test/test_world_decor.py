@@ -65,6 +65,21 @@ def lidar_visible(world):
                 yield model.get('name'), p, v.find('geometry')
 
 
+def batch_objects(uri):
+    """Boîtes englobantes des primitives (objets `o`) d'un maillage de décor regroupé."""
+    path = SOURCE / 'models/quartier/meshes' / uri.rsplit('/', 1)[1]
+    verts, groups = [], []
+    for line in path.read_text().splitlines():
+        if line.startswith('v '):
+            verts.append([float(x) for x in line.split()[1:]])
+        elif line.startswith('o '):
+            groups.append(set())
+        elif line.startswith('f '):
+            groups[-1].update(int(t.split('/')[0]) - 1 for t in line.split()[1:])
+    verts = np.array(verts)
+    return [(verts[list(g)].min(0), verts[list(g)].max(0)) for g in groups]
+
+
 def aabb(pose, geom):
     h = half_extents(geom)
     if h is None:
@@ -93,17 +108,27 @@ def test_lidar_plane_sees_only_obstacles(world):
     solid = scenario.obstacles(SC, damaged=world == 'apres')
     for name, pose, geom in elements(world, 'visual'):
         if geom[0].tag == 'mesh':
-            assert pose[2] > LIDAR_HEIGHT + 0.3, name       # toits posés sur les murs
-            continue
-        box = aabb(pose, geom)
-        if box is None:
-            continue
-        lo, hi = box
-        crosses = lo[2] <= LIDAR_HEIGHT <= hi[2]
-        inside = lo[0] < x1 - TOL and hi[0] > x0 + TOL and lo[1] < y1 - TOL and hi[1] > y0 + TOL
-        if crosses and inside:
-            assert any(lo[0] >= r[0] - TOL and hi[0] <= r[1] + TOL and lo[1] >= r[2] - TOL and hi[1] <= r[3] + TOL
-                       for r in solid), (world, name, pose[:3])
+            uri = geom[0].find('uri').text
+            if '/lot_' not in uri:
+                assert pose[2] > LIDAR_HEIGHT + 0.3, name   # toits posés sur les murs
+                continue
+            boxes = batch_objects(uri)                      # décor regroupé : primitive par primitive
+        else:
+            box = aabb(pose, geom)
+            if box is None:
+                continue
+            boxes = [box]
+        for lo, hi in boxes:
+            check(world, name, lo, hi, solid, x0, x1, y0, y1)
+
+
+def check(world, name, lo, hi, solid, x0, x1, y0, y1):
+    """Dans l'enceinte, un visuel qui traverse le plan du LiDAR doit rester dans un obstacle."""
+    crosses = lo[2] <= LIDAR_HEIGHT <= hi[2]
+    inside = lo[0] < x1 - TOL and hi[0] > x0 + TOL and lo[1] < y1 - TOL and hi[1] > y0 + TOL
+    if crosses and inside:
+        assert any(lo[0] >= r[0] - TOL and hi[0] <= r[1] + TOL and lo[1] >= r[2] - TOL and hi[1] <= r[3] + TOL
+                   for r in solid), (world, name, lo, hi)
 
 
 def test_damage_only_after_the_cyclone():
@@ -121,7 +146,12 @@ def test_lidar_ignores_decor_but_sees_every_obstacle():
         boxes = [aabb(p, g) for _, p, g in lidar_visible(world)]
         boxes = [b for b in boxes if b is not None]
         n_all = sum(1 for _ in elements(world, 'visual'))
-        assert len(boxes) * 5 < n_all, 'le décor doit être exclu du rendu du LiDAR'
+        assert n_all < 400, f'{n_all} visuels : la fenêtre Gazebo serait trop lente'
+        root = ET.parse(SOURCE / f'worlds/{world}.sdf').getroot()
+        for v in root.iter('visual'):
+            uri = v.find('geometry/mesh/uri')
+            if uri is not None and '/lot_' in uri.text:
+                assert int(v.find('visibility_flags').text) == DECOR_FLAG
         for r in scenario.obstacles(SC, damaged=world == 'apres'):
             cx, cy = (r[0] + r[1]) / 2, (r[2] + r[3]) / 2
             assert any(lo[0] <= cx <= hi[0] and lo[1] <= cy <= hi[1] and lo[2] <= LIDAR_HEIGHT <= hi[2]

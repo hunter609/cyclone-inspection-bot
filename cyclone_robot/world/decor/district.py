@@ -6,7 +6,7 @@ from .buildings import house, post
 from .damage import damage
 from .gravel import gravel
 from .rules import GROUND_Z
-from .sdf import Link, box, mat, obstacle_box
+from .sdf import Link, batch_into, box, mat, obstacle_box
 from .surroundings import surroundings
 from .textures import PALETTE, Textures, material_textures
 
@@ -43,6 +43,10 @@ class District:
                 '<direction>0.5 -0.4 -0.75</direction></light>')
 
     def models(self, after):
+        prefix = 'apres' if after else 'avant'
+        for old in (self.root / 'meshes').glob(f'lot_{prefix}_*.obj'):
+            old.unlink()
+        batch_into(self.root / 'meshes', prefix)     # décor fusionné en quelques maillages
         rng = np.random.default_rng(self.seed + (11 if after else 10))
         out = [self._ground(after), *self._walls(after)]
         colors = list(PALETTE)
