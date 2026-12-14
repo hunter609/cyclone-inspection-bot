@@ -139,7 +139,7 @@
         <update_rate>10</update_rate>
         <topic>scan</topic>
         <gz_frame_id>base_scan</gz_frame_id>
-        <lidar>
+        <lidar><visibility_mask>1</visibility_mask>
           <scan>
             <horizontal>
               <samples>360</samples>

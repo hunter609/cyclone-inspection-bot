@@ -2,7 +2,8 @@
 
 Vérifié sur les mondes générés (worlds/*.sdf) :
   * les seules collisions sont celles de scenario.yaml (+ le plan du sol) ;
-  * dans l'enceinte, tout visuel qui traverse le plan du LiDAR reste dans un obstacle.
+  * dans l'enceinte, tout visuel qui traverse le plan du LiDAR reste dans un obstacle ;
+  * chaque obstacle reste visible du LiDAR, qui ignore le décor (masque de visibilité).
 """
 import math
 import xml.etree.ElementTree as ET
@@ -13,6 +14,7 @@ import pytest
 from cyclone_robot.common import scenario
 from cyclone_robot.common.paths import SOURCE
 from cyclone_robot.common.robot import LIDAR_HEIGHT
+from cyclone_robot.world.decor.sdf import DECOR_FLAG, LIDAR_MASK
 
 SC = scenario.load()
 TOL = 0.006   # m : portes et cadres dépassent de 4 mm, sous le bruit du LiDAR (1 cm)
@@ -49,6 +51,18 @@ def elements(world, tag):
             pose = el.find('pose')
             p = [float(v) for v in pose.text.split()] if pose is not None else [0.0] * 6
             yield model.get('name'), p, el.find('geometry')
+
+
+def lidar_visible(world):
+    """Visuels que rend le LiDAR (drapeaux de visibilité compatibles avec son masque)."""
+    root = ET.parse(SOURCE / f'worlds/{world}.sdf').getroot()
+    for model in root.iter('model'):
+        for v in model.iter('visual'):
+            flags = v.find('visibility_flags')
+            if flags is None or int(flags.text) & LIDAR_MASK:
+                pose = v.find('pose')
+                p = [float(x) for x in pose.text.split()] if pose is not None else [0.0] * 6
+                yield model.get('name'), p, v.find('geometry')
 
 
 def aabb(pose, geom):
@@ -97,3 +111,18 @@ def test_damage_only_after_the_cyclone():
     assert not avant & set(SC['damage']) and 'zone_inondee' not in avant
     apres = {n for n, _, _ in elements('apres', 'visual')}
     assert set(SC['damage']) <= apres
+
+
+def test_lidar_ignores_decor_but_sees_every_obstacle():
+    robot = (SOURCE / 'models/waffle_cyclone/model.sdf').read_text()
+    assert f'<visibility_mask>{LIDAR_MASK}</visibility_mask>' in robot
+    assert not DECOR_FLAG & LIDAR_MASK
+    for world in ('avant', 'apres'):
+        boxes = [aabb(p, g) for _, p, g in lidar_visible(world)]
+        boxes = [b for b in boxes if b is not None]
+        n_all = sum(1 for _ in elements(world, 'visual'))
+        assert len(boxes) * 5 < n_all, 'le décor doit être exclu du rendu du LiDAR'
+        for r in scenario.obstacles(SC, damaged=world == 'apres'):
+            cx, cy = (r[0] + r[1]) / 2, (r[2] + r[3]) / 2
+            assert any(lo[0] <= cx <= hi[0] and lo[1] <= cy <= hi[1] and lo[2] <= LIDAR_HEIGHT <= hi[2]
+                       for lo, hi in boxes), (world, r)

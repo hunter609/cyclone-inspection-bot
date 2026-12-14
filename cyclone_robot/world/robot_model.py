@@ -2,6 +2,7 @@
 import re
 
 from ..common.paths import SOURCE
+from .decor.sdf import LIDAR_MASK
 
 GROUND_TRUTH = ('<plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">'
                 '<odom_topic>ground_truth</odom_topic><tf_topic>ground_truth_tf</tf_topic>'
@@ -18,4 +19,8 @@ def write(root=SOURCE):
     # caméra inutile ici et coûteuse à simuler
     sdf, n = re.subn(r'<sensor name="camera" type="camera">.*?</sensor>', '', sdf, flags=re.S)
     assert n == 1, 'capteur caméra introuvable'
+    # le LiDAR ignore le décor (DECOR_FLAG) : il ne rend que les obstacles et les robots
+    sdf, n = re.subn(r'(<sensor name="hls_lfcd_lds" type="gpu_lidar">.*?<lidar>)',
+                     rf'\1<visibility_mask>{LIDAR_MASK}</visibility_mask>', sdf, flags=re.S)
+    assert n == 1, 'LiDAR introuvable'
     (root / 'models/waffle_cyclone/model.sdf').write_text(sdf.replace('</model>', GROUND_TRUTH + '</model>'))

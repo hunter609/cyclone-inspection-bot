@@ -12,6 +12,22 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
 
+def sensor_rendering_env(mode):
+    """Rendu OpenGL du serveur Gazebo (capteurs, sans fenêtre).
+
+    Sous WSL2, le pilote GPU d3d12 affiche bien les fenêtres, mais le LiDAR GPU relit chaque
+    balayage du GPU vers le CPU à travers la virtualisation : mesuré 0,03 x temps réel contre
+    0,5 x en rendu logiciel (llvmpipe) sur Intel Iris Xe. Par défaut ('cpu'), le serveur est donc
+    rendu par le CPU ; RViz et l'interface Gazebo gardent le pilote choisi par l'utilisateur.
+    'herite' laisse l'environnement tel quel (machine Linux native avec un vrai GPU)."""
+    if mode == 'cpu':
+        return {'GALLIUM_DRIVER': 'llvmpipe', 'LIBGL_ALWAYS_SOFTWARE': '1'}
+    if mode == 'gpu':
+        return {'GALLIUM_DRIVER': 'd3d12'} if os.path.exists('/dev/dxg') else {}
+    assert mode == 'herite', "rendu_capteurs doit valoir cpu, gpu ou herite"
+    return {}
+
+
 def setup(context):
     get = lambda k: context.launch_configurations[k]
     share = get_package_share_directory('cyclone_robot')
@@ -58,7 +74,8 @@ def setup(context):
         # modèles du TurtleBot3 + textures et toits du quartier (model://quartier)
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.pathsep.join(
             [os.path.join(tb3, 'models'), os.path.join(share, 'models')])),
-        ExecuteProcess(cmd=['gz', 'sim', '-r', '-s', '--headless-rendering', '-v', '1', world], output='screen'),
+        ExecuteProcess(cmd=['gz', 'sim', '-r', '-s', '--headless-rendering', '-v', '1', world], output='screen',
+                       additional_env=sensor_rendering_env(get('rendu_capteurs'))),
         node('ros_gz_sim', 'create', parameters=[], arguments=[
             '-name', 'robot', '-file', os.path.join(share, 'models', 'waffle_cyclone', 'model.sdf'),
             '-x', str(x), '-y', str(y), '-z', '0.01', '-Y', str(yaw)]),
@@ -127,6 +144,6 @@ def generate_launch_description():
     defaults = {'arch': 'A', 'world': 'apres', 'x': '0.0', 'y': '0.0', 'yaw': '0.0', 'map': '',
                 'gui': 'false', 'rviz': 'false', 'mission': 'true', 'output': '/tmp/mission.json',
                 'case': 'nominal', 'route': 'pois', 'stay': 'false',
-                'filtre_lidar': 'false', 'relocalisation': 'false'}
+                'filtre_lidar': 'false', 'relocalisation': 'false', 'rendu_capteurs': 'cpu'}
     return LaunchDescription([DeclareLaunchArgument(k, default_value=v) for k, v in defaults.items()]
                              + [OpaqueFunction(function=setup)])

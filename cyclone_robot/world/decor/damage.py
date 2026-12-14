@@ -50,7 +50,7 @@ def fallen_tree(d, link, r, rng):
     width, length = (sx, sy) if along_y else (sy, sx)
     rot = (math.pi / 2, 0, 0) if along_y else (0, math.pi / 2, 0)
     link.collision(box(sx, sy, h), (cx, cy, h / 2, 0, 0, 0))
-    link.visual(cylinder(width / 2, length), (cx, cy, LIDAR_Z, *rot), mat(d.T['ecorce'], rough=0.95))
+    link.visual(cylinder(width / 2, length), (cx, cy, LIDAR_Z, *rot), mat(d.T['ecorce'], rough=0.95), lidar=True)
     # motte racinaire à une extrémité (dans l'emprise)
     root = (cx, y1 - 0.03) if along_y else (x1 - 0.03, cy)
     link.visual(cylinder(min(h, width) / 2, 0.05), (*root, h / 2 + 0.02, *rot), mat(color=(0.36, 0.24, 0.14), rough=1.0))
