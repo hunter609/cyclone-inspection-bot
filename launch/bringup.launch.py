@@ -28,6 +28,26 @@ def sensor_rendering_env(mode):
     return {}
 
 
+GUI_WAIT = 300   # s : au-delà, la simulation démarre même sans fenêtre Gazebo
+
+
+def start_when_gui_ready(world_file):
+    """La fenêtre Gazebo met une à deux minutes à charger le quartier (1 400 visuels, textures).
+    Le monde démarre donc en pause : le temps simulé n'avance pas, la mission attend, et RViz
+    comme Gazebo montrent le même instant. Dès que la fenêtre a rendu sa première image (elle
+    publie alors /gui/camera/pose), on lève la pause. Les mesures, en temps simulé, sont inchangées."""
+    import re
+    name = re.search(r'<world name="([^"]+)"', open(world_file).read()).group(1)
+    script = (
+        'echo "[cyclone] simulation en pause : chargement de la fenêtre Gazebo..."; '
+        f'timeout {GUI_WAIT} gz topic -e -n 1 -t /gui/camera/pose > /dev/null 2>&1; '
+        'sleep 3; '
+        f'gz service -s /world/{name}/control --reqtype gz.msgs.WorldControl '
+        '--reptype gz.msgs.Boolean --timeout 5000 --req "pause: false" > /dev/null '
+        '&& echo "[cyclone] fenêtre Gazebo prête : simulation lancée"')
+    return ExecuteProcess(cmd=['bash', '-c', script], output='screen')
+
+
 def setup(context):
     get = lambda k: context.launch_configurations[k]
     share = get_package_share_directory('cyclone_robot')
@@ -68,14 +88,16 @@ def setup(context):
 
     urdf = open(os.path.join(tb3, 'urdf', 'turtlebot3_waffle.urdf')).read().replace('${namespace}', '')
     world = os.path.join(share, 'worlds', get('world') + '.sdf')
+    gui = get('gui') == 'true'
     actions = [
         # UDP plutôt que mémoire partagée : évite les blocages DDS après un arrêt brutal
         SetEnvironmentVariable('FASTDDS_BUILTIN_TRANSPORTS', 'UDPv4'),
         # modèles du TurtleBot3 + textures et toits du quartier (model://quartier)
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.pathsep.join(
             [os.path.join(tb3, 'models'), os.path.join(share, 'models')])),
-        ExecuteProcess(cmd=['gz', 'sim', '-r', '-s', '--headless-rendering', '-v', '1', world], output='screen',
-                       additional_env=sensor_rendering_env(get('rendu_capteurs'))),
+        # avec la fenêtre Gazebo, le monde démarre en pause (voir start_when_gui_ready)
+        ExecuteProcess(cmd=['gz', 'sim', *([] if gui else ['-r']), '-s', '--headless-rendering', '-v', '1', world],
+                       output='screen', additional_env=sensor_rendering_env(get('rendu_capteurs'))),
         node('ros_gz_sim', 'create', parameters=[], arguments=[
             '-name', 'robot', '-file', os.path.join(share, 'models', 'waffle_cyclone', 'model.sdf'),
             '-x', str(x), '-y', str(y), '-z', '0.01', '-Y', str(yaw)]),
@@ -122,8 +144,9 @@ def setup(context):
         manager('lifecycle_manager_navigation', ['controller_server', 'planner_server', 'behavior_server',
                                                  'velocity_smoother', 'collision_monitor', 'bt_navigator']),
     ]
-    if get('gui') == 'true':
-        actions.append(ExecuteProcess(cmd=['gz', 'sim', '-g', '-v', '1'], output='screen'))
+    if gui:
+        actions += [ExecuteProcess(cmd=['gz', 'sim', '-g', '-v', '1'], output='screen'),
+                    start_when_gui_ready(world)]
     if get('rviz') == 'true':
         actions.append(node('rviz2', 'rviz2', arguments=['-d', os.path.join(share, 'rviz', 'cyclone.rviz')]))
     if get('mission') == 'true':
