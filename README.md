@@ -20,18 +20,11 @@ ros2 launch cyclone_robot bringup.launch.py arch:=B gui:=true rviz:=true stay:=t
 Le robot démarre seul après environ une minute, fait la mission puis s'arrête ; `Ctrl+C` ferme tout.
 Arguments : `arch` (A/B), `world` (apres/avant), `x y yaw` (départ), `gui`, `rviz`, `mission`,
 `case` (nominal, debris, pluie, coupure, localisation), `output` (rapport JSON).
-Avec `gui:=true`, la fenêtre Gazebo met 20 s à 2 min à charger le quartier. RViz affiche tout de
-suite le robot, le LiDAR et la carte, mais **la mission n'est lancée qu'une fois la fenêtre Gazebo
-prête** (message `[cyclone] fenêtre Gazebo prête : départ de la mission`) : le robot reste à la base
-jusque-là, et les deux fenêtres montrent la même chose.
-
-Sous WSL2, le serveur Gazebo (capteurs, sans fenêtre) est rendu **sur le CPU** même si
-`GALLIUM_DRIVER=d3d12` est défini : avec le pilote GPU d3d12, le LiDAR doit relire chaque balayage
-du GPU vers le CPU à travers la virtualisation, et la simulation tombait à 0,03 × le temps réel
-(0,6 × sur le CPU, mesuré sur Intel Iris Xe). RViz et l'interface Gazebo (`gui:=true`) gardent le
-GPU pour l'affichage. Argument `rendu_capteurs:=cpu|gpu|herite` (par défaut `cpu` ; `herite`
-sur une machine Linux avec un vrai GPU). Le LiDAR ignore aussi le décor (masque de visibilité) :
-il ne rend que les obstacles. Si l'affichage d'une fenêtre est incorrect : `export LIBGL_ALWAYS_SOFTWARE=1`.
+Sous WSL, rester en rendu logiciel : ne pas définir `GALLIUM_DRIVER=d3d12`. Avec ce pilote GPU,
+le GPU Intel est réinitialisé sous la charge (« D3D12: Removing Device ») et Gazebo comme RViz
+plantent ; il ralentit aussi le LiDAR (0,03 × le temps réel). Le décor est fusionné en quelques
+maillages légers (232 visuels au lieu de 1 436) pour que la fenêtre Gazebo suive, et le LiDAR ne
+rend que les obstacles (masque de visibilité).
 
 ## Reproduire les résultats
 ```bash
