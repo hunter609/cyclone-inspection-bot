@@ -45,7 +45,32 @@ def wait_for_gui():
     return ExecuteProcess(cmd=['bash', '-c', script], output='screen')
 
 
+def kill_stale_simulations():
+    """Après un Ctrl+C, le serveur `gz sim` (lancé par le script ruby `gz`) survit souvent au
+    lancement. Au lancement suivant, deux simulations du même monde partagent alors la même
+    partition Gazebo : la fenêtre, l'apparition du robot et /clock peuvent viser l'ancienne, et
+    plus rien ne marche (pas d'odom, fenêtres vides). Deux simulations ne peuvent pas coexister
+    sur une partition : on supprime donc les `gz sim` restants de la même partition."""
+    import signal
+    me = os.environ.get('GZ_PARTITION', '')
+    killed = []
+    for pid in filter(str.isdigit, os.listdir('/proc')):
+        try:
+            cmd = open(f'/proc/{pid}/cmdline', 'rb').read().split(b'\0')
+            if not (len(cmd) > 2 and b'gz' in cmd[1] and cmd[2] == b'sim') and b'gz sim' not in cmd[0]:
+                continue
+            env = dict(v.split(b'=', 1) for v in open(f'/proc/{pid}/environ', 'rb').read().split(b'\0') if b'=' in v)
+            if env.get(b'GZ_PARTITION', b'').decode() == me and os.getuid() == os.stat(f'/proc/{pid}').st_uid:
+                os.kill(int(pid), signal.SIGKILL)
+                killed.append(pid)
+        except (OSError, ValueError):
+            continue
+    if killed:
+        print(f'[cyclone] ancienne simulation Gazebo encore active, arrêtée (pid {", ".join(killed)})')
+
+
 def setup(context):
+    kill_stale_simulations()
     get = lambda k: context.launch_configurations[k]
     share = get_package_share_directory('cyclone_robot')
     tb3 = get_package_share_directory('turtlebot3_gazebo')
