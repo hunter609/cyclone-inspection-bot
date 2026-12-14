@@ -27,8 +27,7 @@ Sous WSL, si l'affichage de Gazebo est incorrect : `export LIBGL_ALWAYS_SOFTWARE
 cd ~/robot_cyclone_ws/src/cyclone_robot
 python3 scripts/generate_assets.py     # mondes, masques, carte vraie, modèle (depuis config/scenario.yaml)
 python3 scripts/run_trials.py map      # carte d'avant le cyclone (SLAM dans le monde « avant »)
-python3 scripts/run_trials.py trials --arch B        # 10 essais B, avec rosbag
-python3 scripts/run_trials.py trials --arch A -n 5   # 5 essais A (référence)
+python3 scripts/run_trials.py trials  # 10 essais A + 10 essais B, alternés, avec rosbag
 python3 scripts/run_trials.py cases    # 4 cas limites x 2 architectures
 python3 scripts/analyze.py             # CSV et graphiques dans results/
 ```
@@ -36,15 +35,15 @@ Rejeu d'un essai : `ros2 bag play results/bags/essai_A_00 --clock`.
 Tests unitaires : `colcon test --packages-select cyclone_robot && colcon test-result --verbose`.
 
 ## Résultats
-Monde « après », 10 essais B et 5 essais A (moyenne ± écart-type), détail dans `results/` :
+Monde « après », 10 essais A et 10 essais B (moyenne ± écart-type), détail dans `results/` :
 
 | Mesure | A · AMCL, carte d'avant | B · SLAM |
 | --- | --- | --- |
-| Missions complètes | 5 / 5 | 10 / 10 |
-| Temps (s) | 133,8 ± 0,4 | 130,7 ± 0,4 |
-| Longueur (m) | 29,18 ± 0,09 | 29,19 ± 0,09 |
+| Missions complètes | 10 / 10 | 10 / 10 |
+| Temps (s) | 133,7 ± 0,7 | 130,7 ± 0,4 |
+| Longueur (m) | 29,13 ± 0,12 | 29,19 ± 0,09 |
 | Dégagement minimal (m) | 0,34 ± 0,01 | 0,36 ± 0,01 |
-| RMSE de localisation (m) | 0,103 ± 0,005 | 0,070 ± 0,013 |
+| RMSE de localisation (m) | 0,104 ± 0,004 | 0,070 ± 0,013 |
 
 Cas limites : débris contourné par A et B ; sous la pluie, A finit la mission, B atteint 2 points sur 4 ;
 coupure du LiDAR, arrêt en 1 s pour les deux ; perte de localisation, seul B rentre à la base. Aucune collision.

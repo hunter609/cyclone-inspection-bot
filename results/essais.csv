@@ -4,6 +4,11 @@ essai_A_01,A,nominal,termine,6.832,100.0,True,134.1,29.29,0.477,0.349,0.102,0,0,
 essai_A_02,A,nominal,termine,8.472,100.0,True,134.1,29.22,0.465,0.333,0.109,0,0,True,False,True,maison2:inaccessible,,,
 essai_A_03,A,nominal,termine,7.692,100.0,True,134.1,29.2,0.478,0.339,0.1,0,0,True,False,True,maison2:inaccessible,,,
 essai_A_04,A,nominal,termine,8.0,100.0,True,133.1,29.05,0.474,0.339,0.098,0,0,True,False,True,maison2:inaccessible,,,
+essai_A_05,A,nominal,termine,6.604,100.0,True,132.5,28.95,0.484,0.341,0.103,0,0,True,False,True,maison2:inaccessible,,,
+essai_A_06,A,nominal,termine,7.292,100.0,True,135.0,29.19,0.473,0.337,0.107,0,0,True,False,True,maison2:inaccessible,,,
+essai_A_07,A,nominal,termine,7.5,100.0,True,133.4,29.16,0.476,0.334,0.106,0,0,True,False,True,maison2:inaccessible,,,
+essai_A_08,A,nominal,termine,7.6,100.0,True,133.1,28.94,0.479,0.342,0.102,0,0,True,False,True,maison2:inaccessible,,,
+essai_A_09,A,nominal,termine,8.244,100.0,True,133.8,29.17,0.476,0.342,0.106,0,0,True,False,True,maison2:inaccessible,,,
 essai_B_00,B,nominal,termine,8.632,100.0,True,130.0,29.14,0.485,0.349,0.055,0,0,True,False,True,maison2:inaccessible,100.0,99.7,63.9
 essai_B_01,B,nominal,termine,7.844,100.0,True,130.9,29.36,0.483,0.344,0.093,0,0,True,False,True,maison2:inaccessible,99.2,92.0,64.6
 essai_B_02,B,nominal,termine,8.176,100.0,True,131.2,29.24,0.502,0.367,0.083,0,0,True,False,True,maison2:inaccessible,99.1,90.4,64.4
