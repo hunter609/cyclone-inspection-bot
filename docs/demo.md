@@ -57,8 +57,8 @@ s'impriment dans sa carte. Il reste arrêté, sans collision.
 Après une perte de localisation, seul B parvient à rentrer à la base.
 
 ## Membre 3 · Planification, commande et résultats (5:47 – 7:46)
-**Résultats (5:47).** Nous avons fait dix essais complets en B et cinq en A, dans le même monde, avec un départ
-légèrement différent à chaque fois. Les quinze missions sont complètes, sans aucune collision. B met 131 secondes
+**Résultats (5:47).** Nous avons fait dix essais complets pour chaque architecture, dans le même monde, avec un départ
+légèrement différent à chaque fois. Les vingt missions sont complètes, sans aucune collision. B met 131 secondes
 contre 134 pour A, pour un trajet identique de 29 mètres.
 
 **Graphiques (6:09).** Chaque point est un essai. La différence la plus nette est la localisation : 7 centimètres
@@ -70,7 +70,7 @@ la carte construite par B ressemble à la carte vraie, alors que la carte d'avan
 
 **Sûreté et limites (7:03).** Le robot s'arrête si un obstacle entre à moins de trente centimètres devant lui,
 ou si le LiDAR se tait plus d'une seconde. Nos limites : tout est simulé, l'eau et la boue sont signalées par des
-masques, et A n'a que cinq essais.
+masques, et chaque cas limite n'est joué qu'une fois.
 
 **Conclusion (7:28).** Nous avons une chaîne complète et mesurée, de la perception jusqu'à l'action, reproductible
 en une commande. Dans notre quartier, la carte d'avant reste utilisable, mais le SLAM localise mieux et se

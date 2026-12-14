@@ -43,19 +43,19 @@ Le robot est non holonome (pas de déplacement latéral) et tourne sur place qua
 **Comparaison.** La comparaison porte sur deux architectures complètes de localisation et cartographie (A et B), avec planificateur, contrôleur, paramètres et sûreté identiques.
 
 ## 5. Protocole, résultats et incidents
-**Protocole.** Chaque essai lance une simulation neuve (Gazebo, Nav2, localisation, mission) et l'enregistre avec rosbag2. Le départ varie à chaque essai (±0,15 m, ±10°, graine fixée : mêmes départs pour A et B). Nous avons fait 10 essais pour B, l'architecture retenue, et 5 pour A, la référence, dans le même monde « après », puis 4 cas limites pour chaque architecture. Le taux de succès compte les 4 points accessibles atteints à moins de 0,5 m et le retour à la base ; le temps et la longueur sont mesurés sur la vraie pose de Gazebo ; la distance minimale aux obstacles est donnée par le LiDAR et, plus strictement, par le dégagement réel entre le contour du robot et les obstacles ; la localisation est mesurée par la RMSE de position.
+**Protocole.** Chaque essai lance une simulation neuve (Gazebo, Nav2, localisation, mission) et l'enregistre avec rosbag2. Le départ varie à chaque essai (±0,15 m, ±10°, graine fixée : mêmes départs pour A et B). Nous avons fait 10 essais pour chaque architecture, alternés A puis B, dans le même monde « après », puis 4 cas limites pour chaque architecture. Le taux de succès compte les 4 points accessibles atteints à moins de 0,5 m et le retour à la base ; le temps et la longueur sont mesurés sur la vraie pose de Gazebo ; la distance minimale aux obstacles est donnée par le LiDAR et, plus strictement, par le dégagement réel entre le contour du robot et les obstacles ; la localisation est mesurée par la RMSE de position.
 
-**Résultats nominaux.** Les 15 missions sont complètes : 4 points sur 4, maison n°2 abandonnée à chaque fois, retour à la base, aucune collision, aucune entrée dans la zone inondée. Les écarts entre A et B sont faibles mais significatifs (test de Welch, tableau 1).
+**Résultats nominaux.** Les 20 missions sont complètes : 4 points sur 4, maison n°2 abandonnée à chaque fois, retour à la base, aucune collision, aucune entrée dans la zone inondée. Les écarts entre A et B sont faibles mais significatifs (test de Welch, tableau 1).
 
 Tableau: Résultats nominaux dans le monde « après » (moyenne ± écart-type)
 | Mesure (moyenne ± écart-type) | A · AMCL, carte d'avant (5) | B · SLAM (10) | p (Welch) |
 | --- | --- | --- | --- |
-| Missions complètes | 5 / 5 | 10 / 10 | |
-| Temps de mission (s) | 133,8 ± 0,4 | 130,7 ± 0,4 | < 10⁻⁵ |
-| Longueur du trajet (m) | 29,18 ± 0,09 | 29,19 ± 0,09 | 0,85 |
-| Distance minimale LiDAR (m) | 0,47 ± 0,01 | 0,49 ± 0,01 | |
-| Dégagement minimal réel (m) | 0,34 ± 0,01 | 0,36 ± 0,01 | 6·10⁻⁴ |
-| RMSE de localisation (m) | 0,103 ± 0,005 | 0,070 ± 0,013 | 10⁻⁵ |
+| Missions complètes | 10 / 10 | 10 / 10 | |
+| Temps de mission (s) | 133,7 ± 0,7 | 130,7 ± 0,4 | < 10⁻⁸ |
+| Longueur du trajet (m) | 29,13 ± 0,12 | 29,19 ± 0,09 | 0,24 |
+| Distance minimale LiDAR (m) | 0,48 ± 0,01 | 0,49 ± 0,01 | |
+| Dégagement minimal réel (m) | 0,34 ± 0,01 | 0,36 ± 0,01 | 3·10⁻⁵ |
+| RMSE de localisation (m) | 0,104 ± 0,004 | 0,070 ± 0,013 | 10⁻⁵ |
 
 B localise mieux que A (0,07 contre 0,10 m) : AMCL confronte le LiDAR à une carte qui ne contient pas les dégâts, ce qui biaise légèrement son estimation, alors que le SLAM les intègre. Le chemin a la même longueur, mais B est 3 s plus rapide (2 %), probablement parce qu'une meilleure localisation demande moins de corrections à l'approche des buts. Notre hypothèse de départ (A plus rapide quand les dégâts sont légers) n'est donc pas confirmée dans ce quartier. La carte produite par B est juste à 99,5 % ± 0,3 sur les cases observées, et 94,8 % ± 3,5 de ses cases occupées correspondent à un vrai obstacle (couverture de 64 % de la grille : l'intérieur des bâtiments n'est jamais observé).
 
@@ -85,7 +85,7 @@ La route effondrée est présente dans tous les essais : le chemin direct par la
 
 **Ce que nous concluons.** Dans ce quartier, la carte d'avant reste utilisable si la carte de coûts intègre le LiDAR en direct, mais le SLAM localise mieux, va un peu plus vite et se remet d'une perte de localisation ; en contrepartie, il est plus sensible au bruit du LiDAR, qui pollue sa carte. Nous retenons B, avec le filtre du LiDAR, qui supprime ce défaut dans nos essais.
 
-**Limites.** Résultats en simulation seulement ; boue et eau signalées par masques ; un seul quartier ; rendu sans carte graphique sous WSL (simulation à environ 0,6 fois le temps réel, sans effet sur les mesures exprimées en temps simulé) ; en B, la perte de localisation est injectée sur la covariance publiée, elle teste donc la chaîne de sûreté et non un vrai décrochage du SLAM ; A repose sur 5 essais seulement.
+**Limites.** Résultats en simulation seulement ; boue et eau signalées par masques ; un seul quartier ; rendu sans carte graphique sous WSL (simulation à environ 0,6 fois le temps réel, sans effet sur les mesures exprimées en temps simulé) ; en B, la perte de localisation est injectée sur la covariance publiée, elle teste donc la chaîne de sûreté et non un vrai décrochage du SLAM ; un seul essai par cas limite.
 
 **Contributions.** Le tableau 3 répartit les rôles du groupe.
 

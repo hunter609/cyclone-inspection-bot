@@ -1,5 +1,5 @@
 metrique,moyenne_A,moyenne_B,ecart_B_moins_A,p_welch
-time_s,133.82,130.72,-3.1,1.3e-06
-path_length_m,29.176,29.186,0.01,0.85
-min_clearance_m,0.339,0.357,0.018,0.00062
-loc_rmse_m,0.103,0.07,-0.033,1.2e-05
+time_s,133.69,130.72,-2.97,9.2e-09
+path_length_m,29.129,29.186,0.057,0.24
+min_clearance_m,0.339,0.357,0.018,3.1e-05
+loc_rmse_m,0.104,0.07,-0.034,1.3e-05
