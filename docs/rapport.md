@@ -14,7 +14,7 @@ En février 2026, les cyclones Fytia puis Gezani ont touché plus de 681 000 per
 
 **Modèle cinématique.** Avec r = 0,033 m le rayon des roues et L = 0,287 m l'entraxe :
 v = r (ωR + ωL) / 2 et ω = r (ωR − ωL) / L, puis ẋ = v cos θ, ẏ = v sin θ, θ̇ = ω.
-Le robot est non holonome (pas de déplacement latéral) et tourne sur place quand ωR = −ωL. Ces équations sont implémentées et testées (`cyclone_robot/geometry.py`, intégration exacte sur un arc : un tour complet ramène au point de départ).
+Le robot est non holonome (pas de déplacement latéral) et tourne sur place quand ωR = −ωL. Ces équations sont implémentées et testées (`cyclone_robot/kinematics/model.py`, intégration exacte sur un arc : un tour complet ramène au point de départ).
 
 **Limites de mobilité.** Vitesse maximale 0,26 m/s, aucune traversée d'eau, de marches ni de gros débris. Elles justifient la zone interdite (inondation, *Keepout Zone* de Nav2) et la vitesse réduite à 50 % dans la boue (*Speed Filter*). Eau et boue sont signalées au robot par des masques, comme le ferait une équipe de secours qui balise une zone ; elles ne sont pas simulées physiquement.
 
@@ -92,7 +92,7 @@ La route effondrée est présente dans tous les essais : le chemin direct par la
 Tableau: Rôles et contributions des membres du groupe
 | Rôle | Membre | Contribution (fichiers, commits) |
 | --- | --- | --- |
-| 1. Système, cinématique | [nom] | modèle, limites, fiche mission (`geometry.py`) |
+| 1. Système, cinématique | [nom] | modèle, limites, fiche mission (`kinematics/model.py`) |
 | 2. Perception, localisation | [nom] | EKF, AMCL, slam_toolbox, carte d'avant, RMSE |
 | 3. Planification, commande | [nom] | Nav2, A\*, Pure Pursuit, Keepout, Speed Filter |
 | 4. Simulation, intégration | [nom] | mondes, lancement, dépôt Git |

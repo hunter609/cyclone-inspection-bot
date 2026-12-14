@@ -32,7 +32,8 @@ python3 scripts/run_trials.py cases    # 4 cas limites x 2 architectures
 python3 scripts/analyze.py             # CSV et graphiques dans results/
 ```
 Rejeu d'un essai : `ros2 bag play results/bags/essai_A_00 --clock`.
-Tests unitaires : `colcon test --packages-select cyclone_robot && colcon test-result --verbose`.
+Tests unitaires : `colcon test --packages-select cyclone_robot && colcon test-result --verbose`
+(ou directement `python3 -m pytest test`).
 
 ## Résultats
 Monde « après », 10 essais A et 10 essais B (moyenne ± écart-type), détail dans `results/` :
@@ -52,15 +53,34 @@ sous la pluie, B filtré réussit 4 points sur 4 ; avec la relocalisation global
 Guide de test manuel : `docs/test_manuel.md`. Les rosbags (environ 30 Mo par essai) ne sont pas versionnés.
 
 ## Arborescence
+Le code Python est rangé par fonctionnalité dans le paquet `cyclone_robot/` ; `scripts/` ne contient
+que les points d'entrée (mêmes noms qu'avant, appelés par le lancement et les commandes ci-dessus).
+
 | Dossier | Contenu |
 | --- | --- |
+| `cyclone_robot/common/` | chemins, lecture du scénario, dimensions du robot, géométrie, cartes |
+| `cyclone_robot/kinematics/` | modèle cinématique du robot différentiel |
+| `cyclone_robot/mission/` | nœud de mission (`node.py`), mesures (`metrics.py`), cas limites (`faults.py`) |
+| `cyclone_robot/safety/` | superviseur de sûreté, relais LiDAR, filtre anti-pluie |
+| `cyclone_robot/experiments/` | lancement des essais (`runner.py`, `plans.py`), analyse et figures |
+| `cyclone_robot/world/` | génération des mondes, masques Nav2, modèle du robot |
+| `cyclone_robot/world/decor/` | décor réaliste : sol peint, maisons, toits, dégâts, cailloux, alentours |
+| `scripts/` | points d'entrée : `mission.py`, `safety_supervisor.py`, `scan_injector.py`, `run_trials.py`, `analyze.py`, `generate_assets.py` |
 | `config/` | scénario, Nav2, AMCL, slam_toolbox, EKF, pont Gazebo |
 | `launch/` | commande unique |
-| `scripts/` | mission, sûreté, injection de pannes, essais, analyse, génération |
-| `cyclone_robot/` | modèle cinématique et métriques |
-| `worlds/`, `maps/`, `models/` | fichiers générés |
+| `worlds/`, `maps/`, `models/` | fichiers générés (textures et toits dans `models/quartier/`) |
+| `test/` | tests par fonctionnalité, dont la règle du décor sur les mondes générés |
 | `results/` | CSV, graphiques, rapports JSON (les bags ne sont pas versionnés : trop lourds) |
 | `docs/` | cadrage, rapport (Markdown et Word), texte de la démo |
+
+## Monde réaliste
+Le quartier « après » montre des maisons enduites aux toits de tôle (deux arrachés), des fenêtres brisées
+et volets arrachés, des fissures et nids-de-poule (certains remplis d'eau), de la boue avec ornières, une zone
+inondée d'eau trouble, des gravats, cailloux, branches et feuilles, un arbre couché, et des cocotiers hors de
+l'enceinte. Le décor **ne change rien à ce que mesure le LiDAR** : au sol, tout reste sous 8 cm (le LiDAR balaie
+à 13 cm), les trous et flaques sont peints dans la texture du sol, et chaque obstacle garde exactement sa boîte de
+collision. Les cartes et les essais déjà enregistrés restent donc valables ; `test/test_world_decor.py` le vérifie.
+Positions des nids-de-poule et toits arrachés : section `decor` de `config/scenario.yaml`.
 
 ## Choix techniques
 | Brique | Choix | Raison |

@@ -23,8 +23,8 @@ aux obstacles, RMSE de localisation, qualité de la carte (B). 10 essais pour B 
 ## Rôles (à attribuer)
 | Rôle | Fichiers principaux | Membre |
 | --- | --- | --- |
-| 1. Système / cinématique | `cyclone_robot/geometry.py`, fiche mission | |
+| 1. Système / cinématique | `cyclone_robot/kinematics/`, `cyclone_robot/common/`, fiche mission | |
 | 2. Perception / localisation | `config/ekf.yaml`, `amcl.yaml`, `slam.yaml` | |
 | 3. Planification / commande | `config/nav2.yaml` | |
-| 4. Simulation / intégration | `scripts/generate_assets.py`, `launch/`, Git | |
-| 5. Expérimentation / sûreté | `scripts/run_trials.py`, `mission.py`, `safety_supervisor.py`, `analyze.py` | |
+| 4. Simulation / intégration | `cyclone_robot/world/`, `launch/`, Git | |
+| 5. Expérimentation / sûreté | `cyclone_robot/experiments/`, `cyclone_robot/mission/`, `cyclone_robot/safety/` | |

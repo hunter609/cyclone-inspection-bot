@@ -29,6 +29,23 @@ damage:               # uniquement après le cyclone
 flood: [1.2, 3.3, -4.7, -2.6]     # Keepout Zone
 mud: [3.0, 4.6, 2.6, 4.7]         # Speed Filter
 mud_speed_percent: 50
+# Habillage visuel uniquement (aucun effet sur le LiDAR ni sur les collisions)
+decor:
+  # [x, y, rayon, rempli d'eau] : placés à plus de 0,6 m de toutes les trajectoires enregistrées
+  nids_de_poule:
+    - [-0.52, 4.07, 0.25, 1]
+    - [-0.57, -4.08, 0.22, 0]
+    - [8.68, 4.12, 0.20, 1]
+    - [0.68, 4.12, 0.20, 0]
+    - [4.58, 0.52, 0.18, 1]
+    - [-0.72, -0.48, 0.16, 0]
+    - [9.63, -4.23, 0.18, 1]
+    - [5.58, -4.23, 0.20, 0]
+    - [3.98, -4.23, 0.17, 1]
+    - [0.88, 0.62, 0.15, 0]
+    - [0.43, -1.73, 0.15, 1]
+    - [2.88, 0.67, 0.14, 0]
+  toits_arraches: [b2_nord_centre, b5_sud_centre]
 # Ordre de visite. reachable=false : cas limite (dans la zone inondée)
 pois:
   - {name: ecole,   x: 1.9, y: 3.4,  reachable: true}

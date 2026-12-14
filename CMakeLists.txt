@@ -8,6 +8,6 @@ install(PROGRAMS scripts/mission.py scripts/scan_injector.py scripts/safety_supe
 install(DIRECTORY config launch worlds maps models rviz DESTINATION share/${PROJECT_NAME})
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
-  ament_add_pytest_test(test_geometry test/test_geometry.py)
+  ament_add_pytest_test(tests test)
 endif()
 ament_package()

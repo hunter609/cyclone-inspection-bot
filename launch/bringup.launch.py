@@ -55,7 +55,9 @@ def setup(context):
     actions = [
         # UDP plutôt que mémoire partagée : évite les blocages DDS après un arrêt brutal
         SetEnvironmentVariable('FASTDDS_BUILTIN_TRANSPORTS', 'UDPv4'),
-        SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.join(tb3, 'models')),
+        # modèles du TurtleBot3 + textures et toits du quartier (model://quartier)
+        SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.pathsep.join(
+            [os.path.join(tb3, 'models'), os.path.join(share, 'models')])),
         ExecuteProcess(cmd=['gz', 'sim', '-r', '-s', '--headless-rendering', '-v', '1', world], output='screen'),
         node('ros_gz_sim', 'create', parameters=[], arguments=[
             '-name', 'robot', '-file', os.path.join(share, 'models', 'waffle_cyclone', 'model.sdf'),
