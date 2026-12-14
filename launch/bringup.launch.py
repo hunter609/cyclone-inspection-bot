@@ -55,6 +55,10 @@ def setup(context):
     actions = [
         # UDP plutôt que mémoire partagée : évite les blocages DDS après un arrêt brutal
         SetEnvironmentVariable('FASTDDS_BUILTIN_TRANSPORTS', 'UDPv4'),
+        # WSL : rendu logiciel imposé à Gazebo et RViz. Avec le pilote GPU d3d12, le GPU Intel est
+        # réinitialisé sous la charge (« D3D12: Removing Device ») et tout plante (segfault).
+        *([SetEnvironmentVariable('GALLIUM_DRIVER', 'llvmpipe'),
+           SetEnvironmentVariable('LIBGL_ALWAYS_SOFTWARE', '1')] if os.path.exists('/dev/dxg') else []),
         # modèles du TurtleBot3 + textures et toits du quartier (model://quartier)
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.pathsep.join(
             [os.path.join(tb3, 'models'), os.path.join(share, 'models')])),
