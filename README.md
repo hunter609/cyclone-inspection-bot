@@ -20,8 +20,10 @@ ros2 launch cyclone_robot bringup.launch.py arch:=B gui:=true rviz:=true stay:=t
 Le robot démarre seul après environ une minute, fait la mission puis s'arrête ; `Ctrl+C` ferme tout.
 Arguments : `arch` (A/B), `world` (apres/avant), `x y yaw` (départ), `gui`, `rviz`, `mission`,
 `case` (nominal, debris, pluie, coupure, localisation), `output` (rapport JSON).
-Avec `gui:=true`, la simulation démarre **en pause** et ne se lance qu'une fois la fenêtre Gazebo
-affichée (message `[cyclone] fenêtre Gazebo prête`) : RViz, Gazebo et la mission restent synchronisés.
+Avec `gui:=true`, la fenêtre Gazebo met 20 s à 2 min à charger le quartier. RViz affiche tout de
+suite le robot, le LiDAR et la carte, mais **la mission n'est lancée qu'une fois la fenêtre Gazebo
+prête** (message `[cyclone] fenêtre Gazebo prête : départ de la mission`) : le robot reste à la base
+jusque-là, et les deux fenêtres montrent la même chose.
 
 Sous WSL2, le serveur Gazebo (capteurs, sans fenêtre) est rendu **sur le CPU** même si
 `GALLIUM_DRIVER=d3d12` est défini : avec le pilote GPU d3d12, le LiDAR doit relire chaque balayage

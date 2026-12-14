@@ -7,7 +7,9 @@ import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription,
+                            RegisterEventHandler,
                             OpaqueFunction, SetEnvironmentVariable)
+from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
@@ -31,20 +33,15 @@ def sensor_rendering_env(mode):
 GUI_WAIT = 300   # s : au-delà, la simulation démarre même sans fenêtre Gazebo
 
 
-def start_when_gui_ready(world_file):
-    """La fenêtre Gazebo met une à deux minutes à charger le quartier (1 400 visuels, textures).
-    Le monde démarre donc en pause : le temps simulé n'avance pas, la mission attend, et RViz
-    comme Gazebo montrent le même instant. Dès que la fenêtre a rendu sa première image (elle
-    publie alors /gui/camera/pose), on lève la pause. Les mesures, en temps simulé, sont inchangées."""
-    import re
-    name = re.search(r'<world name="([^"]+)"', open(world_file).read()).group(1)
+def wait_for_gui():
+    """La fenêtre Gazebo met de 20 s à 2 min à charger le quartier (1 400 visuels, textures).
+    La simulation tourne déjà (RViz affiche robot, LiDAR et carte), mais la mission n'est lancée
+    qu'une fois la fenêtre prête, quand elle publie /gui/camera/pose : le robot reste à la base
+    jusque-là et les deux fenêtres montrent la même chose. Les mesures n'en dépendent pas."""
     script = (
-        'echo "[cyclone] simulation en pause : chargement de la fenêtre Gazebo..."; '
+        'echo "[cyclone] mission en attente de la fenêtre Gazebo (chargement du quartier)..."; '
         f'timeout {GUI_WAIT} gz topic -e -n 1 -t /gui/camera/pose > /dev/null 2>&1; '
-        'sleep 3; '
-        f'gz service -s /world/{name}/control --reqtype gz.msgs.WorldControl '
-        '--reptype gz.msgs.Boolean --timeout 5000 --req "pause: false" > /dev/null '
-        '&& echo "[cyclone] fenêtre Gazebo prête : simulation lancée"')
+        'echo "[cyclone] fenêtre Gazebo prête : départ de la mission"')
     return ExecuteProcess(cmd=['bash', '-c', script], output='screen')
 
 
@@ -95,9 +92,8 @@ def setup(context):
         # modèles du TurtleBot3 + textures et toits du quartier (model://quartier)
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.pathsep.join(
             [os.path.join(tb3, 'models'), os.path.join(share, 'models')])),
-        # avec la fenêtre Gazebo, le monde démarre en pause (voir start_when_gui_ready)
-        ExecuteProcess(cmd=['gz', 'sim', *([] if gui else ['-r']), '-s', '--headless-rendering', '-v', '1', world],
-                       output='screen', additional_env=sensor_rendering_env(get('rendu_capteurs'))),
+        ExecuteProcess(cmd=['gz', 'sim', '-r', '-s', '--headless-rendering', '-v', '1', world], output='screen',
+                       additional_env=sensor_rendering_env(get('rendu_capteurs'))),
         node('ros_gz_sim', 'create', parameters=[], arguments=[
             '-name', 'robot', '-file', os.path.join(share, 'models', 'waffle_cyclone', 'model.sdf'),
             '-x', str(x), '-y', str(y), '-z', '0.01', '-Y', str(yaw)]),
@@ -145,15 +141,19 @@ def setup(context):
                                                  'velocity_smoother', 'collision_monitor', 'bt_navigator']),
     ]
     if gui:
-        actions += [ExecuteProcess(cmd=['gz', 'sim', '-g', '-v', '1'], output='screen'),
-                    start_when_gui_ready(world)]
+        actions.append(ExecuteProcess(cmd=['gz', 'sim', '-g', '-v', '1'], output='screen'))
     if get('rviz') == 'true':
         actions.append(node('rviz2', 'rviz2', arguments=['-d', os.path.join(share, 'rviz', 'cyclone.rviz')]))
     if get('mission') == 'true':
-        actions.append(node('cyclone_robot', 'mission.py', 'mission', [
+        mission = node('cyclone_robot', 'mission.py', 'mission', [
             {'arch': arch, 'output': get('output'), 'case': get('case'), 'route': get('route'),
              'relocalisation': get('relocalisation') == 'true'}],
-            on_exit=[] if get('stay') == 'true' else _shutdown()))
+            on_exit=[] if get('stay') == 'true' else _shutdown())
+        if gui:      # la mission part quand la fenêtre Gazebo est prête
+            waiter = wait_for_gui()
+            actions += [waiter, RegisterEventHandler(OnProcessExit(target_action=waiter, on_exit=[mission]))]
+        else:
+            actions.append(mission)
     return actions
 
 
